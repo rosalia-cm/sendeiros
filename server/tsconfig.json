@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext", // utiliza la resolución de módulos de Node.js.
+    "moduleResolution": "NodeNext",
+
+    "rootDir": "./src", // indica dónde está nuestro código TypeScript.
+    "outDir": "./dist", // indica dónde se generará el JavaScript compilado.
+
+    "types": ["node"],
+
+    "strict": true, // activa comprobaciones estrictas de tipos.
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+
+    "sourceMap": true
+  },
+  "include": ["src"]
+}
