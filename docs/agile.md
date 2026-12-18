@@ -72,7 +72,7 @@ La elección depende del tipo de proyecto, del equipo y de cómo se organiza el 
 
 Para este ejercicio se propone utilizar **Kanban mediante Trello**, porque Sendeiros es un proyecto individual y de alcance reducido. Permitirá organizar las tareas de configuración, frontend, backend, pruebas, documentación y despliegue, sin añadir ceremonias innecesarias.
 
-Se utilizarán las columnas **Backlog, Todo, In Progress, Review y Done**. Cada funcionalidad se dividirá en subtareas técnicas. Se intentará mantener pocas tareas simultáneamente en **In Progress** y pasar cada tarjeta a **Done** solo después de comprobar el resultado.
+Se utilizarán las columnas **Backlog, Ready, In Progress, In Review y Done**. Cada funcionalidad se dividirá en subtareas técnicas. Se intentará mantener pocas tareas simultáneamente en **In Progress** y pasar cada tarjeta a **Done** solo después de comprobar el resultado.
 
 Por ejemplo, una tarea como «Crear página de detalle» incluirá la navegación a `/trail/:id`, la consulta de datos mediante un hook y la comprobación de los estados de carga y error.
 
