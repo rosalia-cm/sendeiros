@@ -2,205 +2,274 @@
 
 ## 1. Objetivo y alcance
 
-**Sendeiros** es una aplicación fullstack para consultar y organizar un catálogo de senderos de Galicia. Esta primera versión académica permite visualizar fichas de senderos, buscar y filtrar, guardar favoritos y realizar operaciones CRUD sobre el catálogo.
+**Sendeiros** es una aplicación fullstack para una asociación de senderismo. Los usuarios registrados podrán consultar un feed de publicaciones de rutas programadas, ver sus detalles, inscribirse y revisar su actividad personal. El administrador podrá publicar rutas, definir plazas, consultar inscritos, controlar asistencia y bloquear usuarios.
 
-El diseño prioriza una arquitectura sencilla y comprensible, con separación entre frontend y backend, comunicación HTTP y datos tipados. **No se implementarán autenticación, roles, inscripciones, comentarios, pagos ni base de datos** en esta versión.
+Este documento define la **arquitectura prevista**, no acredita que las funcionalidades ya estén implementadas. Para el **Ejercicio 5: Integración y despliegue de tu propia idea con React**, se construirá un frontend responsive completo, pero la integración funcional con Express se centrará en la **consulta y CRUD de rutas**. El registro, las inscripciones, el control de asistencia, los bloqueos y las estadísticas usarán interfaces y datos de demostración. La segunda fase incorporará PostgreSQL y lógica de negocio persistente.
 
-Este documento describe la **arquitectura prevista**. No implica que todos los componentes o endpoints estén ya implementados.
 
 ## 2. Arquitectura general
 
-Se utiliza un único repositorio con dos proyectos:
+Se mantiene un único repositorio con dos proyectos:
 
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS y React Router. Se encarga de presentar los senderos, gestionar la interacción y consumir la API.
-- **Backend:** Node.js, Express y TypeScript. Expone una API REST, valida las peticiones y administra los datos del catálogo en memoria.
-- **Comunicación:** Fetch realiza peticiones HTTP; Express devuelve respuestas JSON con códigos de estado adecuados.
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS y React Router.
+- **Backend:** Node.js, Express y TypeScript, con API REST por capas.
+- **Comunicación:** `fetch` con un cliente tipado, respuestas JSON y códigos HTTP adecuados.
+- **Persistencia inicial:** rutas de demostración en memoria de Express; sin base de datos.
 
 ### Flujo de datos
 
 ```text
-Usuario
-   |
-   v
-React (páginas y componentes)
-   |
-   v
-Hooks / cliente Fetch tipado
-   |
-   | Petición HTTP /api/v1/trails...
-   v
-Express: routes -> controllers -> services -> data (memoria)
-   |
-   | Respuesta HTTP con JSON
-   v
-Cliente Fetch -> estado React -> interfaz actualizada
+Usuario -> React (páginas y componentes)
+        -> hooks / cliente fetch tipado
+        -> HTTP /api/v1/activities
+        -> Express routes -> controllers -> services -> data (memoria)
+        -> JSON + código HTTP
+        -> cliente fetch -> estado React -> interfaz
 ```
 
-Ejemplo: al abrir el catálogo, React solicitará `GET /api/v1/trails`; Express consultará los datos en memoria y devolverá un array JSON que React mostrará mediante tarjetas reutilizables.
+El feed consultará la API y mostrará una publicación por actividad. El detalle consultará una actividad por ID. Los formularios administrativos enviarán peticiones para crear, editar y eliminar rutas. Las otras secciones mostrarán datos ficticios sin escribir en el backend.
 
 ## 3. Organización del frontend
 
-La estructura prevista es:
-
 ```text
 src/
-├── api/             # Cliente Fetch y funciones de acceso a la API
+├── api/             # Cliente HTTP y funciones de actividades
 ├── components/      # Componentes reutilizables
-├── context/         # Contexto y Provider de favoritos
+├── context/         # Usuario y rol de demostración
 ├── hooks/           # Hooks personalizados
 ├── pages/           # Páginas de React Router
-├── types/           # Tipos e interfaces TypeScript
-├── utils/           # Funciones auxiliares
-├── App.tsx          # Configuración general de la aplicación
-├── main.tsx         # Punto de entrada
-└── index.css        # Tailwind CSS
+├── types/           # Tipos e interfaces
+├── utils/           # Fechas, kilómetros y otras utilidades
+├── data/            # Datos ficticios para pantallas simuladas
+├── App.tsx          # Navegación y rutas
+├── main.tsx         # Entrada de React
+└── index.css        # Tailwind y estilos globales
 ```
 
-### Páginas y navegación previstas
+Las páginas gestionarán la carga de datos y las acciones; los componentes recibirán **props tipadas**. Los formularios serán controlados con React.
 
-| URL | Página | Responsabilidad |
+### 3.1. Rutas de navegación propuestas
+
+| URL | Página | Primera fase |
 | --- | --- | --- |
-| `/` | `Trails` | Catálogo principal, búsqueda y filtros. |
-| `/trail/:id` | `TrailDetail` | Detalle de un sendero obtenido por identificador. |
-| `/favorites` | `Favorites` | Senderos marcados como favoritos. |
-| `/manage` | `ManageTrails` | Formularios para crear, editar y eliminar senderos. |
-| `*` | `NotFound` | Página 404 para rutas no reconocidas. |
+| `/register` | `Register` | Maquetada |
+| `/login` | `Login` | Selección simulada de usuario/administrador |
+| `/` | `HomeFeed` | Feed desde API y calendario de filtrado |
+| `/activities/:id` | `ActivityDetail` | Detalle desde API, enlaces externos |
+| `/my-activities` | `MyActivities` | Pendientes y realizadas ficticias |
+| `/statistics` | `Statistics` | Estadísticas anuales y estado ficticios |
+| `/profile` | `Profile` | Maquetada |
+| `/admin` | `AdminDashboard` | Panel navegable |
+| `/admin/activities` | `ManageActivities` | CRUD con API |
+| `/admin/activities/new` | `ActivityFormPage` | Crear ruta con API |
+| `/admin/activities/:id/edit` | `ActivityFormPage` | Editar ruta con API |
+| `/admin/activities/:id/registrations` | `ActivityRegistrations` | Listado de inscritos y asistencia simulados |
+| `/admin/users` | `ManageUsers` | Estados y bloqueos simulados |
+| `*` | `NotFound` | Página 404 |
 
-No se creará una página `Home` independiente: la URL `/` mostrará directamente el catálogo.
+La confirmación de inscripción será un **modal**, no una página independiente. En la versión definitiva, las páginas privadas requerirán sesión y las administrativas autorización de servidor. En esta entrega la navegación por rol solo será una demostración visual.
 
-### Componentes reutilizables
+### 3.2. Componentes reutilizables
 
 | Componente | Responsabilidad |
 | --- | --- |
-| `Layout` | Estructura común de las páginas. |
-| `Header` | Identidad de Sendeiros y navegación principal. |
-| `TrailCard` | Tarjeta con imagen, nombre, distancia, dificultad y acceso al detalle o favoritos. |
-| `TrailList` | Presentación de un conjunto de tarjetas. |
-| `TrailFilters` | Buscador y filtro por dificultad. |
-| `TrailForm` | Formulario reutilizable para crear y editar senderos. |
+| `Layout`, `Header`, `Navigation` | Estructura y navegación adaptadas al rol |
+| `ActivityFeed` | Composición vertical de publicaciones |
+| `ActivityPost` | Fotografía, datos clave y botones «Ver detalles» e «Inscribirse» |
+| `ActivityCalendar` | Selección de fecha para filtrar el feed |
+| `ActivityDetailInfo` | Información ampliada, plazas y enlaces externos |
+| `RegistrationDialog` | Segunda confirmación o mensaje de bloqueo/plazas agotadas |
+| `CapacityBadge` | Plazas disponibles o «Ruta completa» |
+| `ActivityForm` | Crear y editar rutas |
+| `ActivityHistoryItem` | Resumen de ruta pendiente o realizada |
+| `StatisticsPanel` | Número de rutas, kilómetros anuales y estado activo/bloqueado |
+| `StatusBadge`, `FormField`, `StatusMessage` | Elementos comunes de estado y formularios |
 
-Los componentes recibirán datos mediante **props tipadas**. Las páginas coordinarán las peticiones y la interacción; los componentes de presentación evitarán duplicar lógica.
+El feed será **una columna de publicaciones**, no una cuadrícula de fichas. Se usarán imágenes estáticas del proyecto; no se implementará subida de fotografías en esta primera fase.
 
-## 4. Gestión del estado
+## 4. Roles, acceso y reglas de negocio
 
-Se distinguirán tres clases de estado:
+### 4.1. Roles
 
-| Estado | Mecanismo | Uso |
-| --- | --- | --- |
-| Local | `useState` | Campos de formularios, búsqueda, filtros y mensajes. |
-| Derivado | `useMemo` | Calcular el listado filtrado a partir de senderos y criterios. |
-| Compartido | Context API + Provider | Lista de identificadores favoritos y acciones para modificarlos. |
+- `user`: consulta rutas, calendario, detalle, inscripción, historial, estadísticas y perfil.
+- `admin`: dispone de las mismas opciones y además de gestión de rutas, inscritos, asistencia y usuarios.
 
-Además:
+En la aplicación definitiva, todos deberán registrarse e iniciar sesión. En el MVP se simulará el acceso con cuentas ficticias gestionadas mediante Context API. **Esto no es autenticación ni control de acceso seguro**; la API de demostración no debe contener datos personales reales.
 
-- `useEffect` se utilizará para consultar datos de la API y sincronizar los favoritos con LocalStorage.
-- `useCallback` podrá estabilizar funciones compartidas entre componentes cuando aporte utilidad.
-- El hook personalizado **`useTrail(id)`**, utilizado en `TrailDetail`, encapsulará la petición de un sendero y los estados de carga, datos y error.
-- `useParams` de React Router obtendrá el identificador de la URL `/trail/:id`.
-- El catálogo podrá utilizar otro hook de consulta si resulta conveniente, sin que sea obligatorio para el MVP.
+### 4.2. Reglas previstas para inscripciones
 
-## 5. Organización del backend
+1. Solo un usuario identificado y **activo** podrá inscribirse.
+2. El botón «Inscribirse» solicitará una segunda confirmación.
+3. No se admitirán inscripciones duplicadas del mismo usuario en la misma actividad.
+4. El administrador definirá `capacity` (plazas máximas) al crear la ruta.
+5. Si las inscripciones confirmadas alcanzan `capacity`, la interfaz mostrará **«Ruta completa»** y deshabilitará el botón.
+6. Si el usuario está bloqueado, al intentar inscribirse aparecerá un mensaje explicativo; seguirá pudiendo consultar las rutas.
+7. El administrador podrá marcar asistencia o ausencia y bloquear o desbloquear manualmente. No habrá bloqueo automático por número de ausencias.
 
-La estructura prevista del backend es:
+**En esta primera versión estas reglas se mostrarán con datos de ejemplo**, sin garantías reales de aforo, bloqueo ni inscripción. En la segunda fase, las validaciones deberán ejecutarse en el backend y las plazas se reservarán de forma transaccional en PostgreSQL para evitar sobreocupación por solicitudes simultáneas.
+
+### 4.3. Estadísticas
+
+Se mostrarán rutas realizadas y kilómetros recorridos **en el año seleccionado**. Una ruta contará como realizada cuando exista asistencia confirmada, no solo porque su fecha haya pasado. En el MVP se calcularán a partir de registros ficticios. Las medallas por hitos de kilómetros serán opcionales.
+
+## 5. Gestión del estado y hooks
+
+| Herramienta | Uso previsto |
+| --- | --- |
+| `useState` | Formularios, fecha seleccionada, modal de confirmación y mensajes |
+| `useEffect` | Consultas a la API y sincronización de datos cargados |
+| `useMemo` | Filtrado por fecha y estadísticas derivadas de ejemplos |
+| `useCallback` | Funciones compartidas cuando sea útil evitar renderizados |
+| `useParams` | ID de la ruta en el detalle y edición |
+| `useActivity(id)` | Hook personalizado para carga, datos y error de una actividad |
+| Context API | `DemoUserContext` con usuario ficticio, rol y estado simulado |
+
+La Context API **no duplicará el catálogo completo**. Las rutas que viven en Express se consultarán mediante la API, que será su fuente de verdad durante la demostración.
+
+## 6. Organización del backend
 
 ```text
 server/
 ├── src/
-│   ├── routes/        # Endpoints y métodos HTTP
-│   ├── controllers/   # Entrada de peticiones y construcción de respuestas
-│   ├── services/      # Lógica de negocio y operaciones CRUD
-│   ├── config/        # Configuración del servidor
-│   ├── data/          # Senderos de ejemplo en memoria
-│   ├── app.ts         # Configuración de Express
-│   └── index.ts       # Arranque del servidor
+│   ├── routes/        # Endpoints REST
+│   ├── controllers/   # Entrada, validación y respuestas HTTP
+│   ├── services/      # Operaciones de consulta y CRUD
+│   ├── data/          # Actividades ficticias en memoria
+│   ├── config/        # Configuración
+│   ├── app.ts         # Aplicación Express
+│   └── index.ts       # Arranque
 ├── package.json
 └── tsconfig.json
 ```
 
-### Responsabilidades de las capas
+- **Routes:** asocian método y URL con el controlador.
+- **Controllers:** interpretan parámetros, validan las peticiones y construyen las respuestas.
+- **Services:** ejecutan las operaciones sobre las actividades.
+- **Data:** proporciona el almacenamiento temporal.
 
-1. **Routes:** asocian cada URL y verbo HTTP con el controlador correspondiente.
-2. **Controllers:** reciben parámetros y cuerpos de petición, coordinan la validación y transforman resultados o errores en respuestas HTTP.
-3. **Services:** aplican las reglas de negocio, buscan senderos y ejecutan operaciones CRUD sobre los datos.
-4. **Data:** mantiene los senderos de ejemplo en un array en memoria.
+El tipado TypeScript no sustituye la validación de entradas en tiempo de ejecución.
 
-La validación de los datos recibidos se realizará en la frontera de entrada de la API. No se confiará en el tipado TypeScript como sustituto de la validación en tiempo de ejecución.
+## 7. Modelos de datos
 
-## 6. Modelo de datos previsto
+### 7.1. Modelo funcional de la primera fase: `Activity`
 
-El recurso principal se llamará **`Trail`** para evitar confundir los senderos con las rutas de navegación (`Route`) y las rutas HTTP de Express.
-
-Propuesta inicial de propiedades:
+Cada `Activity` representa **una salida programada**, no un sendero genérico. Se utilizará `Activity` para evitar confundirla con las rutas de navegación de React Router.
 
 | Campo | Tipo | Finalidad |
 | --- | --- | --- |
-| `id` | `number` | Identificador único generado por el backend. |
-| `name` | `string` | Nombre del sendero. |
-| `description` | `string` | Descripción de la ruta. |
-| `distanceKm` | `number` | Distancia en kilómetros. |
-| `difficulty` | `'Fácil' \| 'Media' \| 'Alta'` | Nivel de dificultad. |
-| `imageUrl` | `string` | Ruta a una fotografía estática. |
+| `id` | `number` | Identificador |
+| `title` | `string` | Nombre de la actividad |
+| `summary` | `string` | Texto breve para la publicación |
+| `description` | `string` | Información ampliada |
+| `date` | `string` | Fecha y hora ISO 8601 |
+| `location` | `string` | Ubicación y punto de encuentro |
+| `routeDescription` | `string` | Recorrido |
+| `distanceKm` | `number` | Distancia en km |
+| `difficulty` | `'Fácil' \| 'Media' \| 'Alta'` | Dificultad |
+| `imageUrls` | `string[]` | Fotografías estáticas |
+| `capacity` | `number` | Número máximo de participantes |
+| `externalLinks` | `{ label: string; url: string }[]` | Enlaces a mapa, Wikiloc, Strava o tiempo |
 
-El contrato definitivo y las reglas de validación se concretarán en la tarea independiente **«Definir modelo de datos Trail»**. El cliente y el backend utilizarán tipos compatibles para representar el mismo recurso.
+`capacity` deberá ser un entero positivo. Los enlaces externos se validarán y abrirán de forma segura. El número de inscritos **no se guardará como contador independiente** en el modelo definitivo: se obtendrá de las inscripciones confirmadas. En el MVP podrá mostrarse un número ficticio asociado a la actividad para visualizar los estados de aforo.
 
-## 7. Diseño inicial de la API REST
+### 7.2. Modelos previstos para PostgreSQL
 
-Se propone el prefijo `/api/v1` y los siguientes endpoints:
+- **`User`**: `id`, nombre, email único, hash de contraseña, `role` (`user`/`admin`) y `status` (`active`/`blocked`).
+- **`Registration`**: `id`, `userId`, `activityId`, fecha y estado de inscripción. Se impondrá unicidad de usuario y actividad para evitar duplicados.
+- **`Attendance`**: `id`, `registrationId` único, estado de asistencia y fecha de registro.
+- **`Activity`**: los campos de la ruta, incluido su aforo, conservando el contrato público de la API cuando sea posible.
+
+Relaciones: un usuario puede tener muchas inscripciones; una actividad puede tener muchas inscripciones; cada inscripción pertenece a un usuario y una actividad y puede tener un registro de asistencia. Las estadísticas se derivarán de asistencias confirmadas. Estos modelos **no implican tablas implementadas en la primera fase**.
+
+## 8. API REST de la primera fase
+
+Prefijo propuesto: `/api/v1`.
 
 | Método | Endpoint | Operación | Respuesta esperada |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/trails` | Listar senderos | `200`, array de `Trail`. |
-| `GET` | `/api/v1/trails/:id` | Consultar uno | `200`, objeto `Trail`; `404` si no existe. |
-| `POST` | `/api/v1/trails` | Crear sendero | `201`, sendero creado; `400` si los datos no son válidos. |
-| `PATCH` | `/api/v1/trails/:id` | Editar sendero | `200`, sendero actualizado; `400` o `404` según el error. |
-| `DELETE` | `/api/v1/trails/:id` | Eliminar sendero | `204` sin cuerpo; `404` si no existe. |
+| `GET` | `/api/v1/health` | Estado del servidor | `200` |
+| `GET` | `/api/v1/activities` | Obtener rutas para el feed | `200`, array de `Activity` |
+| `GET` | `/api/v1/activities/:id` | Consultar detalle | `200`, actividad; `404` si no existe |
+| `POST` | `/api/v1/activities` | Crear ruta | `201`, actividad creada; `400` si es inválida |
+| `PATCH` | `/api/v1/activities/:id` | Editar ruta | `200`, actividad editada; `400`/`404` |
+| `DELETE` | `/api/v1/activities/:id` | Eliminar ruta | `204` sin cuerpo; `404` si no existe |
 
-Los errores inesperados se devolverán como `500` con un mensaje genérico, sin exponer información interna del servidor. Los contratos detallados de petición y respuesta se definirán en la tarea **«Diseñar endpoints de la API REST»** y se documentarán posteriormente en `docs/api.md`.
+Los errores inesperados devolverán `500` sin detalles internos. El contrato de peticiones, respuestas y validaciones se concretará en `docs/api.md`. El CRUD se ofrecerá **solo como demostración**, sin protección administrativa real; no se desplegará como sistema de gestión de una asociación en producción.
 
-El endpoint de comprobación `GET /api/v1/health` ya se ha probado durante la configuración inicial de Express.
+En esta fase **no habrá endpoints de registro, inicio de sesión, inscripción, asistencia, bloqueo o estadísticas**. En la segunda fase se podrán añadir recursos REST separados, manteniendo las operaciones existentes sobre actividades.
 
-## 8. Almacenamiento y persistencia
+## 9. Almacenamiento y persistencia
 
-| Información | Ubicación | Persistencia |
+| Información | Primera fase | Persistencia |
 | --- | --- | --- |
-| Senderos del catálogo | Backend Express, array en memoria | Temporal; se reinicia con el proceso. |
-| Favoritos (identificadores) | LocalStorage del navegador | Se conservan en ese navegador hasta borrarlos. |
-| Búsqueda, filtros y formularios | Estado de React | Temporal durante el uso. |
-| Fotografías | `public/images/` del frontend | Archivos estáticos incluidos en el proyecto. |
+| Rutas y publicaciones | Express, array en memoria | Temporal |
+| Fotografías | `public/images/` | Estática |
+| Usuario/rol/estado de demostración | Context API y datos ficticios | Temporal |
+| Inscripciones y asistencias ficticias | Datos de demostración del frontend | Sin persistencia real |
+| Fecha del calendario y formularios | Estado React | Temporal |
 
-**La API será la única fuente de verdad para los datos del catálogo.** LocalStorage no almacenará copias de los senderos, sino únicamente sus identificadores favoritos.
+La API será la **única fuente de verdad de las rutas**. No se copiará el catálogo a LocalStorage para realizar operaciones CRUD. Los cambios en memoria se perderán al reiniciar el proceso y no estarán garantizados entre instancias serverless; esta limitación se explicará al probar el despliegue en Vercel.
 
-Al crear o modificar una ficha, se seleccionará una imagen ya incluida en el proyecto. No se implementará subida de archivos.
+## 10. Cliente HTTP y gestión de errores
 
-Sin base de datos, los cambios CRUD no serán duraderos. En un despliegue serverless como el previsto en Vercel, la memoria puede reiniciarse o no compartirse entre instancias, por lo que la gestión del catálogo se presentará únicamente como una demostración académica con datos ficticios.
+El frontend centralizará `fetch` en `src/api/client.ts` y podrá separar las operaciones en `src/api/activities.ts`. Los tipos de respuesta estarán alineados con los del servidor.
 
-## 9. Comunicación y tratamiento de errores
+Cada consulta y mutación contemplará:
 
-El frontend centralizará las llamadas HTTP en `src/api/client.ts`, con funciones tipadas que utilicen Fetch. Las páginas y hooks consumirán esas funciones en lugar de repetir las peticiones.
+1. **Loading:** indicador de carga y prevención de acciones repetidas cuando proceda.
+2. **Success:** visualización de datos o confirmación de la operación real.
+3. **Error:** mensaje comprensible, con opción de reintentar cuando sea útil.
 
-Cada consulta deberá contemplar:
+Se configurará la URL base mediante variables de entorno. En local podrá usarse proxy de Vite o CORS; en Vercel se comprobará la conectividad entre frontend y API. Los mensajes de demostración no afirmarán que se han guardado inscripciones reales.
 
-- **Loading:** mostrar que la petición está en curso.
-- **Success:** mostrar los datos obtenidos o la confirmación de una operación.
-- **Error:** mostrar un mensaje comprensible y, cuando proceda, permitir reintentar.
+## 11. Formularios e interacción
 
-La URL base de la API se configurará mediante una variable de entorno para diferenciar el entorno local del despliegue. La comunicación local entre Vite y Express requerirá configurar adecuadamente el acceso entre ambos servidores, por ejemplo mediante un proxy de desarrollo o CORS.
+El componente `ActivityForm` se reutilizará para crear y editar rutas. Será un formulario controlado con `useState` y validación de título, fecha, distancia no negativa, aforo entero positivo y enlaces externos válidos. Mostrará mensajes de error y confirmación tras las respuestas de la API.
 
-## 10. Decisiones y límites del MVP
+El registro, el inicio de sesión y el perfil se maquetarán. La selección de usuario ficticio permitirá recorrer la aplicación sin crear cuentas reales. El modal de inscripción permitirá confirmar o cancelar la **simulación**, y mostrará los estados de plazas agotadas, inscripción existente o bloqueo según los datos de prueba.
 
-- Mantener **frontend y backend en un único repositorio**, con dependencias separadas.
-- No implementar base de datos ni autenticación.
-- No crear página Home: el catálogo es la página principal.
-- Utilizar el término `Trail` para los senderos y `Route` para navegación o endpoints.
-- Utilizar Context API para favoritos, no para duplicar el catálogo completo.
-- Utilizar Fetch y tipos TypeScript para la comunicación con Express.
-- Mantener el CRUD como demostración sin seguridad administrativa ni persistencia real.
-- Documentar la navegación, componentes, hooks, formularios, API, pruebas y despliegue en sus respectivos archivos de `docs/`.
+## 12. Diseño responsive
 
-## 11. Estado del trabajo y siguientes tareas
+El enfoque será **mobile-first**, con Tailwind CSS:
 
-**Ya preparado y comprobado:** proyecto React con Vite y TypeScript, Tailwind, instalación de React Router, estructura inicial de carpetas, Express con TypeScript y endpoint `/api/v1/health` operativo.
+- **Móvil:** feed en una columna, imágenes adaptables, navegación compacta, calendario accesible mediante botón o sección desplegable y formularios de una columna.
+- **Escritorio:** feed central, calendario lateral cuando haya espacio, navegación visible y administración con formularios y tablas adaptables.
+- **Ambos:** controles táctiles cómodos, contraste suficiente, etiquetas de formulario, mensajes accesibles y modal manejable con teclado.
 
-**Pendiente de implementación:** componentes, páginas, navegación funcional, modelo `Trail`, endpoints CRUD, cliente Fetch, favoritos, formularios, pruebas y despliegue.
+Las tablas administrativas podrán convertirse en tarjetas en pantallas pequeñas para evitar desplazamientos horizontales de toda la página.
 
-Este diseño se revisará si alguna decisión técnica cambia durante el desarrollo, manteniendo la documentación coherente con el código implementado.
+## 13. Pruebas y documentación
+
+Se realizarán pruebas manuales de:
+
+- Navegación y página 404.
+- Feed y detalle obtenidos de la API.
+- Crear, editar y eliminar rutas; validaciones y errores HTTP.
+- Calendario y filtrado por fecha.
+- Cambio de rol ficticio y visibilidad de pantallas.
+- Estados simulados de inscripción, ruta completa y usuario bloqueado.
+- Estadísticas ficticias y distinción entre pendientes y realizadas.
+- Diseño responsive en móvil y escritorio, y revisión de consola.
+- Despliegue y conexión frontend/API.
+
+Se mantendrá la organización en GitHub y Trello y la documentación requerida por el ejercicio en `docs/`: `agile.md`, `idea.md`, `projectmanagement.md`, `design.md`, `components.md`, `hooks.md`, `context.md`, `routing.md`, `forms.md`, `api.md`, `api-client.md` (o su contenido en `design.md`), `testing.md`, `deployment.md` y `retrospective.md`. El README incluirá el tablero y las URL del despliegue.
+
+## 14. Decisiones y límites del MVP
+
+- Solo existen los roles **usuario** y **administrador**; no hay socios, cuotas, costes ni pagos.
+- Todos deberán registrarse en la aplicación definitiva; el MVP utiliza acceso ficticio.
+- El inicio será un **feed de publicaciones**, con calendario de búsqueda por fecha.
+- El CRUD de rutas, el feed y el detalle serán las operaciones conectadas a Express.
+- El calendario filtrará los datos obtenidos de la API en el frontend.
+- Las inscripciones con segunda confirmación, aforo, asistencia y bloqueo serán simulaciones sin persistencia real.
+- Las estadísticas se calcularán con datos ficticios y las medallas serán opcionales.
+- El frontend se diseñará para móvil y escritorio.
+- La estructura de tipos y servicios facilitará la incorporación futura de PostgreSQL.
+
+## 15. Estado del trabajo y siguientes tareas
+
+**Base existente según la documentación anterior:** React con Vite y TypeScript, Tailwind CSS, React Router, estructura inicial de frontend, Express con TypeScript y endpoint de salud probado. La implementación concreta deberá comprobarse en el repositorio antes de marcar tareas como completadas.
+
+**Pendiente para el nuevo alcance:** definir `Activity` y los contratos HTTP; implementar feed, detalle, calendario y CRUD; maquetar registro, acceso, perfil, mis rutas, estadísticas y administración; preparar usuarios y estados ficticios; probar responsive, API y despliegue; actualizar el resto de `docs/`.
+
+El documento se revisará para reflejar las decisiones y el estado real del código conforme avance el proyecto.
