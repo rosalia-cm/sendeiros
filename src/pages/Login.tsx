@@ -1,0 +1,146 @@
+import { useState, type ChangeEvent, type SubmitEvent } from "react";
+import { Link } from "react-router";
+
+import FormField from "../components/forms/FormField";
+import FormMessage from "../components/forms/FormMessage";
+
+interface LoginFormData {
+  email: string;
+  password: string;
+}
+
+type LoginFormErrors = Partial<
+  Record<keyof LoginFormData, string>
+>;
+
+export default function Login() {
+  // Estado de los campos
+  const [formData, setFormData] = useState<LoginFormData>({
+    email: "",
+    password: "",
+  });
+
+  // Estado de los errores
+  const [errors, setErrors] = useState<LoginFormErrors>({});
+
+  // Indica si los datos han superado la validación
+  const [success, setSuccess] = useState(false);
+
+  // Actualizar los valores al escribir
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    const { name, value } = event.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    setErrors({});
+    setSuccess(false);
+  }
+
+  // Validar el formulario
+  function validateForm(): LoginFormErrors {
+    const newErrors: LoginFormErrors = {};
+
+    if (!formData.email.trim()) {
+      newErrors.email = "El correo electrónico es obligatorio.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = "Introduce un correo electrónico válido.";
+    }
+
+    if (!formData.password.trim()) {
+      newErrors.password = "La contraseña es obligatoria.";
+    }
+
+    return newErrors;
+  }
+
+  // Gestionar el envío. Evita la recarga de la página y ejecuta las validaciones.
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const validationErrors = validateForm();
+
+    setErrors(validationErrors);
+    setSuccess(Object.keys(validationErrors).length === 0);
+  }
+
+  return (
+    <section className="mx-auto max-w-md py-8">
+      <div className="rounded-2xl border border-gray-200 bg-surface p-6 sm:p-8">
+
+        {/* Encabezado */}
+        <div className="mb-8 text-center">
+          <h1 className="text-2xl font-bold text-text-primary">
+            Inicia sesión
+          </h1>
+
+          <p className="mt-3 text-sm text-gray-600">
+            Accede a tu cuenta para descubrir las próximas rutas.
+          </p>
+        </div>
+
+        {/* Formulario controlado */}
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+
+          <FormField
+            id="email"
+            name="email"
+            label="Correo electrónico"
+            type="email"
+            autoComplete="email"
+            placeholder="nombre@ejemplo.com"
+            value={formData.email}
+            onChange={handleChange}
+            error={errors.email}
+          />
+
+          <FormField
+            id="password"
+            name="password"
+            label="Contraseña"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Introduce tu contraseña"
+            value={formData.password}
+            onChange={handleChange}
+            error={errors.password}
+          />
+
+          <button
+            type="submit"
+            className="w-full rounded-lg bg-primary px-4 py-3 font-semibold text-white transition-colors hover:bg-primary/90"
+          >
+            Validar acceso
+          </button>
+
+          {success && (
+            <FormMessage
+              type="success"
+              message="Los datos tienen un formato válido. No se ha iniciado ninguna sesión."
+            />
+          )}
+
+          <FormMessage
+            type="info"
+            message="El inicio de sesión real estará disponible en una próxima versión."
+          />
+
+        </form>
+
+        {/* Enlace a registro */}
+        <p className="mt-6 text-center text-sm text-gray-600">
+          ¿Todavía no tienes cuenta?{" "}
+          <Link
+            to="/register"
+            className="font-semibold text-primary hover:underline"
+          >
+            Regístrate
+          </Link>
+        </p>
+
+      </div>
+    </section>
+  );
+}
