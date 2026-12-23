@@ -75,6 +75,11 @@ export default function App() {
             element={<Profile />} 
           />
 
+          <Route
+            path="/admin"
+            element={<Placeholder title="Panel de administración" />}
+          />
+
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
