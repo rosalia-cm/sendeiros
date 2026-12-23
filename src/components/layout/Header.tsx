@@ -9,6 +9,7 @@ export default function Header() {
         {/* Logotipo */}
         <Link
           to="/"
+          translate="no"
           className="text-2xl font-bold tracking-tight text-text-primary"
         >
           Sendeiros

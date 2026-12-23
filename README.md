@@ -1,6 +1,6 @@
 # Sendeiros
 
-Catálogo interactivo de senderos desarrollado con React, TypeScript, Tailwind CSS y Express.
+**Sendeiros** es una aplicación web para publicar y organizar actividades de una asociación de senderismo en Galicia. Desarrollada con React, TypeScript, Tailwind CSS y Express.
 
 ## Gestión del proyecto
 
