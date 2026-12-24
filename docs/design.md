@@ -163,7 +163,7 @@ Cada `Activity` representa **una salida programada**, no un sendero genérico. S
 | `description` | `string` | Información ampliada |
 | `date` | `string` | Fecha y hora ISO 8601 |
 | `location` | `string` | Ubicación y punto de encuentro |
-| `routeDescription` | `string` | Recorrido |
+| `trailDescription` | `string` | Recorrido |
 | `distanceKm` | `number` | Distancia en km |
 | `difficulty` | `'Fácil' \| 'Media' \| 'Alta'` | Dificultad |
 | `imageUrls` | `string[]` | Fotografías estáticas |
