@@ -1,12 +1,12 @@
 # API REST de Sendeiros
 
-> **Estado: documentación provisional (tarea F1-02).** Este documento define contratos previstos, no endpoints ya implementados. Se actualizará en F3-07 al desarrollar y probar Express.
+> **Estado: actualizado tras F3-07.** Los endpoints CRUD y sus validaciones están implementados en Express.
 
 ## 1. Propósito y alcance
 
-La API REST de Sendeiros permitirá consultar las actividades programadas por una asociación de senderismo y realizar su CRUD desde el panel administrativo de demostración. El frontend React consumirá la API de Express mediante `fetch` y JSON.
+La API REST de Sendeiros permite consultar las actividades programadas por una asociación de senderismo y realizar su CRUD desde el panel administrativo de demostración. El frontend React consumirá la API de Express mediante `fetch` y JSON.
 
-**Primera fase:** solo se implementarán las operaciones sobre `Activity` y el endpoint de salud. Las actividades se guardarán en memoria del servidor, sin persistencia garantizada tras reinicios o entre instancias serverless.
+**Primera fase:** se han implementado las operaciones sobre `Activity` y el endpoint de salud. Las actividades se guardan en memoria del servidor, sin persistencia garantizada tras reinicios o entre instancias serverless.
 
 **Fuera de esta fase:** autenticación, usuarios reales, inscripciones, asistencias, bloqueos, estadísticas persistentes y subida de fotografías. Las pantallas correspondientes usarán datos ficticios en el frontend. En una segunda fase se incorporará PostgreSQL y autorización real.
 
@@ -40,7 +40,7 @@ export interface Activity {
   description: string;
   date: string;
   location: string;
-  routeDescription: string;
+  trailDescription: string;
   distanceKm: number;
   difficulty: Difficulty;
   trailType: TrailType;
@@ -76,7 +76,7 @@ export interface ApiError {
 
 Los errores de validación pueden incluir `errors` con el campo y su mensaje. Los errores de recurso inexistente pueden devolver solo `message`.
 
-## 4. Endpoints previstos
+## 4. Endpoints implementados
 
 | Método | Endpoint | Operación | Éxito | Errores principales |
 | --- | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ En esta fase no se crean endpoints de `User`, `Registration` ni `Attendance`.
 
 ### 5.1. GET `/api/v1/health`
 
-**Respuesta prevista: `200 OK`**
+**Respuesta esperada: `200 OK`**
 
 ```json
 {
@@ -105,7 +105,7 @@ En esta fase no se crean endpoints de `User`, `Registration` ni `Attendance`.
 
 Devuelve un array de actividades para el feed, calendario y panel administrativo.
 
-**Respuesta prevista: `200 OK`** (ejemplo abreviado con una actividad completa):
+**Respuesta esperada: `200 OK`** (ejemplo abreviado con una actividad completa):
 
 ```json
 [
@@ -116,7 +116,7 @@ Devuelve un array de actividades para el feed, calendario y panel administrativo
     "description": "Recorrido por diferentes caminos forestales.",
     "date": "2027-01-17T09:00:00+01:00",
     "location": "Pontedeume, A Coruña",
-    "routeDescription": "Recorrido circular por caminos forestales.",
+    "trailDescription": "Recorrido circular por caminos forestales.",
     "distanceKm": 12,
     "difficulty": "Media",
     "trailType": "circular",
@@ -131,7 +131,7 @@ Si no existen actividades, la respuesta será `200 OK` con `[]`.
 
 ### 5.3. GET `/api/v1/activities/1`
 
-**Respuesta prevista: `200 OK`**: objeto `Activity` completo, con la misma estructura que un elemento del array anterior.
+**Respuesta esperada: `200 OK`**: objeto `Activity` completo, con la misma estructura que un elemento del array anterior.
 
 **Si no existe: `404 Not Found`**
 
@@ -154,7 +154,7 @@ Un identificador inválido, como `abc` o `0`, devolverá `400 Bad Request`.
   "description": "Recorrido por diferentes caminos forestales.",
   "date": "2027-01-17T09:00:00+01:00",
   "location": "Pontedeume, A Coruña",
-  "routeDescription": "Recorrido circular por caminos forestales.",
+  "trailDescription": "Recorrido circular por caminos forestales.",
   "distanceKm": 12,
   "difficulty": "Media",
   "trailType": "circular",
@@ -164,7 +164,7 @@ Un identificador inválido, como `abc` o `0`, devolverá `400 Bad Request`.
 }
 ```
 
-**Respuesta prevista: `201 Created`**: objeto `Activity` completo, con un `id` asignado por Express (por ejemplo, `5`).
+**Respuesta esperada: `201 Created`**: objeto `Activity` completo, con un `id` asignado por Express (por ejemplo, `5`).
 
 **Error de validación: `400 Bad Request`**
 
@@ -190,13 +190,13 @@ Un identificador inválido, como `abc` o `0`, devolverá `400 Bad Request`.
 }
 ```
 
-**Respuesta prevista: `200 OK`**: objeto `Activity` completo con `capacity: 25` y el resto de campos conservados.
+**Respuesta esperada: `200 OK`**: objeto `Activity` completo con `capacity: 25` y el resto de campos conservados.
 
 Se devolverá `400` si un campo es inválido, si se intenta modificar `id` o si no se envía ningún campo editable. Se devolverá `404` si la actividad no existe.
 
 ### 5.6. DELETE `/api/v1/activities/1`
 
-**Respuesta prevista: `204 No Content`**, sin JSON ni cuerpo.
+**Respuesta esperada: `204 No Content`**, sin JSON ni cuerpo.
 
 Si el identificador no existe, se devolverá `404` con el mensaje «Actividad no encontrada».
 
@@ -210,7 +210,7 @@ Si el identificador no existe, se devolverá `404` con el mensaje «Actividad no
 | `description` | Cadena obligatoria, no vacía |
 | `date` | Fecha y hora ISO 8601 válida con zona horaria explícita |
 | `location` | Cadena obligatoria, no vacía |
-| `routeDescription` | Cadena obligatoria, no vacía |
+| `trailDescription` | Cadena obligatoria, no vacía |
 | `distanceKm` | Número finito mayor que 0 |
 | `difficulty` | Uno de `Fácil`, `Media`, `Alta` |
 | `trailType` | `lineal` o `circular` |
@@ -222,9 +222,9 @@ Si el identificador no existe, se devolverá `404` con el mensaje «Actividad no
 
 **PATCH:** solo se validan los campos presentes; no se admiten campos desconocidos ni `id`. No se admite un cuerpo vacío. Los campos suministrados deben cumplir las mismas reglas que en POST.
 
-Estas reglas se implementarán como validación en tiempo de ejecución en la frontera HTTP del backend, reutilizable desde los controladores. La validación del frontend servirá para mejorar la experiencia, pero no sustituirá la del servidor.
+Estas reglas se han incorporado mediante `server/src/validators/activityValidation.ts`, que utilizan los controladores antes de llamar al servicio. Los tipos de TypeScript no sustituyen estas comprobaciones en tiempo de ejecución. La validación del frontend servirá para mejorar la experiencia, pero no sustituirá la del servidor.
 
-## 7. Arquitectura de implementación prevista
+## 7. Arquitectura implementada en Express
 
 ```text
 server/src/
@@ -233,14 +233,17 @@ server/src/
 ├── services/        # Operaciones CRUD
 ├── data/            # Actividades en memoria
 ├── types/           # Activity y contratos de error
+├── validators/      # Validación de POST y PATCH
 ├── app.ts
 └── index.ts
 ```
 
-- `routes` asociará endpoints con controladores.
-- `controllers` comprobará parámetros y cuerpos y elegirá los códigos HTTP.
-- `services` buscará, creará, actualizará y eliminará actividades.
-- `data` contendrá las actividades de ejemplo mientras no exista PostgreSQL.
+- `routes/activityRoutes.ts` asocia los endpoints con los controladores.
+- `controllers/activityController.ts` interpreta parámetros, valida los cuerpos y devuelve los códigos HTTP.
+- `validators/activityValidation.ts` comprueba los campos de creación y edición.
+- `services/activityService.ts` busca, crea, actualiza y elimina actividades.
+- `data/activities.ts` contiene los ejemplos iniciales mientras no exista PostgreSQL.
+- `app.ts` monta el router bajo `/api/v1/activities`.
 
 El cliente de React utilizará `fetch` y tipos compatibles con el backend. Mostrará estados de **carga, éxito y error**.
 
@@ -251,13 +254,24 @@ El cliente de React utilizará `fetch` y tipos compatibles con el backend. Mostr
 - **Sin subida de imágenes:** se seleccionan fotografías estáticas; la subida y el almacenamiento de imágenes se prevén para una fase posterior.
 - **Segunda fase:** PostgreSQL almacenará actividades, usuarios, inscripciones y asistencias. Las comprobaciones de aforo, bloqueo y duplicados deberán hacerse en el servidor con operaciones seguras frente a concurrencia.
 
-## 9. Pendiente de comprobar en F3-07
+## 9. Pruebas locales y seguimiento de F3-07
 
-- Implementar y probar todos los endpoints previstos.
-- Confirmar el formato exacto de errores y la validación en Express.
-- Comprobar los códigos HTTP y ejemplos con peticiones reales.
-- Verificar que frontend y backend comparten contratos compatibles.
-- Documentar las diferencias entre lo previsto y lo implementado.
-- Revisar el comportamiento del CRUD tras el despliegue.
+La desarrolladora ha confirmado que **Copilot integrado en VS Code ejecutó satisfactoriamente las pruebas locales de la API REST**, incluidas las operaciones CRUD y sus validaciones. Durante esa revisión se detectó una discrepancia entre `routeDescription` y `trailDescription`, que ya se corrigió en el proyecto. 
 
-**Este documento es provisional hasta completar la implementación y las pruebas.**
+| Comprobación | Estado comunicado |
+| --- | --- |
+| Compilación y comprobación de tipos del backend | Correctas |
+| GET de listado, detalle y recurso inexistente | Correctos |
+| POST de creación y validación de entrada | Correctos |
+| PATCH de actualización y validación de entrada | Correctos |
+| DELETE de actividad y manejo de inexistentes | Correctos |
+| Consistencia del nombre `trailDescription` | Corregida |
+
+### Pendiente de la integración y despliegue
+
+- Guardar en `docs/testing.md` las evidencias de pruebas (método, URL, cuerpo, código y resultado).
+- Verificar el consumo desde el cliente HTTP tipado de React en F3-08.
+- Confirmar que frontend y backend comparten el mismo contrato actualizado, especialmente `trailDescription`.
+- Revisar las respuestas reales en producción y las limitaciones del almacenamiento en memoria al desplegar Express en Vercel.
+
+**Conclusión de F3-07:** implementación local comunicada como satisfactoria. La integración frontend-backend y la comprobación en producción siguen pendientes.
