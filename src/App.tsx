@@ -5,20 +5,9 @@ import AuthLayout from "./components/layout/AuthLayout";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile";
+import HomeFeed from "./pages/HomeFeed";
+import ActivityDetail from "./pages/ActivityDetail";
 
-function Home() {
-  return (
-    <section>
-      <h1 className="mb-4 text-2xl font-bold">
-        Descubre las próximas rutas
-      </h1>
-
-      <div className="rounded-xl border border-gray-200 bg-surface p-6">
-        <p>Aquí aparecerá el feed de publicaciones de Sendeiros.</p>
-      </div>
-    </section>
-  );
-}
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -44,20 +33,25 @@ function NotFound() {
 
 export default function App() {
   return (
-    <BrowserRouter>    
+    <BrowserRouter>
       <Routes>
         {/* Páginas de acceso*/}
-        <Route element={<AuthLayout/>}>
+        <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
         </Route>
-        
+
         {/* Páginas principales */}
         <Route element={<Layout />}>   {/* Todas las rutas que están dentro comparten Header, Navigation y contenido principal. */}
-          
-          <Route 
-            path="/" 
-            element={<Home />} 
+
+          <Route
+            path="/"
+            element={<HomeFeed />}
+          />
+
+          <Route
+            path="/activities/:id"
+            element={<ActivityDetail />}
           />
 
           <Route
@@ -70,9 +64,9 @@ export default function App() {
             element={<Placeholder title="Mis estadísticas" />}
           />
 
-         <Route 
-            path="/profile" 
-            element={<Profile />} 
+          <Route
+            path="/profile"
+            element={<Profile />}
           />
 
           <Route
