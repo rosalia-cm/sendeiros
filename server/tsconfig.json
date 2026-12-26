@@ -8,6 +8,8 @@
     "outDir": "./dist", // indica dónde se generará el JavaScript compilado.
 
     "types": ["node"],
+    // Vercel compila con un tsconfig temporal; ancla los tipos a este proyecto.
+    "typeRoots": ["./node_modules/@types"],
 
     "strict": true, // activa comprobaciones estrictas de tipos.
     "esModuleInterop": true,
