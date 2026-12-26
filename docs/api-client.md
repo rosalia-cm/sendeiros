@@ -1,6 +1,6 @@
 # Cliente HTTP y comunicación con la API de Sendeiros
 
-> **Estado:** documentación de F3-08. El cliente HTTP y las funciones de actividades compilan correctamente. Se ha comprobado la comunicación local Vite-Express mediante el proxy. El consumo desde las páginas de React y la comunicación en producción quedan pendientes.
+> **Estado:** documentación de F3-08. El cliente HTTP y las funciones de actividades compilan correctamente. La API está desplegada en Vercel; falta conectar y probar el frontend en producción.
 
 ## 1. Objetivo
 
@@ -125,7 +125,14 @@ El puerto `3000` es el utilizado en el ejemplo de configuración; debe coincidir
 
 Se ha comprobado que, con ambos servidores arrancados, las peticiones a `/api/v1/health` y `/api/v1/activities` a través de Vite devuelven las respuestas esperadas.
 
-**El proxy de Vite solo se aplica en desarrollo.** El despliegue en Vercel requerirá configurar por separado la dirección y el enrutado de la API.
+**El proxy de Vite solo se aplica en desarrollo.** En producción, los proyectos Vercel separados requieren configurar la URL de la API y permitir el origen del frontend mediante CORS.
+
+### Producción: proyectos Vercel separados
+
+- En el proyecto del backend, se define `CORS_ORIGIN` con el origen exacto del frontend, por ejemplo `https://sendeiros.vercel.app`.
+- En el proyecto del frontend, se define `VITE_API_URL` con la URL base de la API, por ejemplo `https://sendeiros-q8jk.vercel.app/api/v1`.
+- Vite incorpora `VITE_API_URL` durante la compilación.
+- `server/src/app.ts` permite el origen configurado y `http://localhost:5173`; el middleware CORS también responde a las solicitudes `OPTIONS` previas al CRUD.
 
 ## 7. Estados de carga, éxito y error
 
@@ -144,7 +151,7 @@ En F3-09 se comprobarán estos estados desde `ActivityDetail`. La página del fe
 - El acceso administrativo es una simulación visual: la API todavía no tiene autenticación ni autorización real.
 - Los tipos TypeScript no sustituyen las validaciones de Express.
 - No se han implementado todavía las pantallas definitivas que consumen el cliente.
-- El frontend desplegado en Vercel aún no se ha comprobado consumiendo una API desplegada.
+- El frontend desplegado en Vercel aún no se ha comprobado consumiendo la API desplegada.
 
 ## 9. Comprobaciones y tareas pendientes
 
@@ -163,7 +170,7 @@ En F3-09 se comprobarán estos estados desde `ActivityDetail`. La página del fe
 - Integrar el cliente con el feed y el detalle.
 - Mostrar y probar carga, éxito, error y reintento en las páginas.
 - Conectar el CRUD administrativo con las funciones HTTP.
-- Comprobar el funcionamiento de frontend y API en Vercel.
+- Configurar `CORS_ORIGIN` y `VITE_API_URL` en sus proyectos Vercel y comprobar la integración.
 - Documentar los resultados en `docs/testing.md` y `docs/deployment.md`.
 
 ## 10. Evolución futura
