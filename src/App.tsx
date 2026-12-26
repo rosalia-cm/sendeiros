@@ -7,6 +7,8 @@ import Login from "./pages/Login";
 import Profile from "./pages/Profile";
 import HomeFeed from "./pages/HomeFeed";
 import ActivityDetail from "./pages/ActivityDetail";
+import ManageActivities from "./pages/ManageActivities";
+import ActivityFormPage from "./pages/ActivityFormPage";
 
 
 function Placeholder({ title }: { title: string }) {
@@ -72,6 +74,21 @@ export default function App() {
           <Route
             path="/admin"
             element={<Placeholder title="Panel de administración" />}
+          />
+
+          <Route
+            path="/admin/activities"
+            element={<ManageActivities />}
+          />
+          
+          <Route
+            path="/admin/activities/new"
+            element={<ActivityFormPage />}
+          />
+
+          <Route
+            path="/admin/activities/:id/edit"
+            element={<ActivityFormPage />}
           />
 
           <Route path="*" element={<NotFound />} />

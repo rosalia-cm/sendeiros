@@ -25,7 +25,15 @@ export function useActivity(id: number | undefined) {
     const controller = new AbortController();
 
     async function loadActivity() {
-      if (id === undefined || !Number.isInteger(id) || id <= 0) {
+      // Si no recib un identificador no consulta la API y no muestra error. Para usar el mismo hook tanto en la creación como edición de actividades.
+      if (id === undefined) { 
+        setActivity(null);
+        setError(null);
+        setLoading(false);
+        return;
+      }
+
+      if (!Number.isInteger(id) || id <= 0) {
         setActivity(null);
         setError("El identificador de la actividad no es válido.");
         setLoading(false);
