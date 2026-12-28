@@ -1,10 +1,55 @@
 import FormField from "../components/forms/FormField";
 
 import { useDemoUser } from "../hooks/useDemoUser";
+import { useContext, useEffect, useState } from "react";
+import { Link } from "react-router";
+
+import { RegistrationContext } from "../context/RegistrationContext";
+import { getActivities } from "../api/activities";
+import type { Activity } from "../types/activity";
 
 export default function Profile() {
 
     const { user } = useDemoUser();
+
+    const registrationContext = useContext(RegistrationContext);
+
+    const [activities, setActivities] = useState<Activity[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        let active = true;
+
+        getActivities()
+            .then((data) => {
+                if (active) {
+                    setActivities(data);
+                    setError(null);
+                }
+            })
+            .catch(() => {
+                if (active) {
+                    setError("No se pudieron cargar las estadísticas.");
+                }
+            })
+            .finally(() => {
+                if (active) {
+                    setLoading(false);
+                }
+            });
+
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    if (!registrationContext) {
+        throw new Error("RegistrationContext no está disponible.");
+    }
+
+    const { registrations } = registrationContext;
+
     if (!user) {
         return (
             <section className="mx-auto max-w-2xl py-8 text-center">
@@ -16,6 +61,40 @@ export default function Profile() {
             </section>
         );
     }
+
+    const userRegistrations = registrations.filter(
+        (registration) => registration.userId === user.id
+    );
+
+    const today = new Date();
+
+    const upcomingCount = userRegistrations.filter((registration) => {
+        if (registration.status !== "confirmed") {
+            return false;
+        }
+
+        const activity = activities.find(
+            (activity) => activity.id === registration.activityId
+        );
+
+        return activity && new Date(activity.date) >= today;
+    }).length;
+
+    const pastCount = userRegistrations.filter((registration) => {
+        if (registration.status !== "confirmed") {
+            return false;
+        }
+
+        const activity = activities.find(
+            (activity) => activity.id === registration.activityId
+        );
+
+        return activity && new Date(activity.date) < today;
+    }).length;
+
+    const cancelledCount = userRegistrations.filter(
+        (registration) => registration.status === "cancelled"
+    ).length;
 
     const initial = user.name.charAt(0).toUpperCase();
 
@@ -62,8 +141,8 @@ export default function Profile() {
 
                             <span
                                 className={`rounded-full px-3 py-1 text-xs font-medium ${user.status === "active"
-                                        ? "bg-green-100 text-green-800"
-                                        : "bg-red-100 text-red-800"
+                                    ? "bg-green-100 text-green-800"
+                                    : "bg-red-100 text-red-800"
                                     }`}
                             >
                                 {user.status === "active" ? "Activo" : "Bloqueado"}
@@ -115,6 +194,83 @@ export default function Profile() {
 
                     </form>
                 </div>
+            </div>
+            {/* Estadísticas del usuario */}
+            <div className="mt-8 space-y-5">
+
+                <div>
+                    <h2 className="text-xl font-bold text-text-primary">
+                        Mis estadísticas
+                    </h2>
+
+                    <p className="mt-1 text-sm text-gray-600">
+                        Resumen de tus actividades en Sendeiros.
+                    </p>
+                </div>
+
+                {loading && (
+                    <p role="status" className="text-gray-600">
+                        Cargando estadísticas...
+                    </p>
+                )}
+
+                {error && (
+                    <p role="alert" className="text-red-700">
+                        {error}
+                    </p>
+                )}
+
+                {!loading && !error && (
+                    <div className="grid gap-4 sm:grid-cols-3">
+
+                        <div className="rounded-xl border border-gray-200 bg-surface p-5">
+                            <p className="text-sm text-gray-600">
+                                Próximas actividades
+                            </p>
+                            <p className="mt-2 text-3xl font-bold text-primary">
+                                {upcomingCount}
+                            </p>
+                        </div>
+
+                        <div className="rounded-xl border border-gray-200 bg-surface p-5">
+                            <p className="text-sm text-gray-600">
+                                Actividades anteriores
+                            </p>
+                            <p className="mt-2 text-3xl font-bold text-primary">
+                                {pastCount}
+                            </p>
+                        </div>
+
+                        <div className="rounded-xl border border-gray-200 bg-surface p-5">
+                            <p className="text-sm text-gray-600">
+                                Inscripciones canceladas
+                            </p>
+                            <p className="mt-2 text-3xl font-bold text-primary">
+                                {cancelledCount}
+                            </p>
+                        </div>
+
+                    </div>
+                )}
+
+                <div className="rounded-xl bg-info/20 p-5">
+                    <h3 className="font-semibold">
+                        Actividades realizadas y kilómetros recorridos
+                    </h3>
+
+                    <p className="mt-2 text-sm text-gray-600">
+                        Estas estadísticas estarán disponibles cuando
+                        incorporemos el registro de asistencias.
+                    </p>
+                </div>
+
+                <Link
+                    to="/my-activities"
+                    className="inline-block rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:opacity-90"
+                >
+                    Ver mis rutas
+                </Link>
+
             </div>
         </section>
     );

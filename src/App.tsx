@@ -68,10 +68,6 @@ export default function App() {
             element={<MyActivities />}
           />
 
-          <Route
-            path="/statistics"
-            element={<Placeholder title="Mis estadísticas" />}
-          />
 
           <Route
             path="/profile"
