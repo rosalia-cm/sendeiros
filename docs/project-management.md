@@ -156,9 +156,8 @@ Las siguientes checklists son la referencia para crear y revisar las tarjetas en
 
 **F4-11. Implementar calendario e inscripción simulada**
 - Crear calendario y filtro por fecha sobre rutas de la API.
-- Añadir modal de segunda confirmación de inscripción.
 - Simular estados inscrito, ruta completa y usuario bloqueado.
-- Adaptar el calendario y el modal a móvil.
+- Adaptar el calendario a móvil.
 
 **F4-12. Maquetar Mis rutas y estadísticas personales**
 - Mostrar rutas pendientes y realizadas ficticias.

@@ -9,7 +9,6 @@ interface NavigationProps {
 const commonLinks = [
     { to: "/", label: "Inicio", icon: "⌂" },
     { to: "/my-activities", label: "Mis rutas", icon: "▤" },
-    { to: "/statistics", label: "Estadísticas", icon: "◫" },
     { to: "/profile", label: "Perfil", icon: "◯" },
 ];
 
