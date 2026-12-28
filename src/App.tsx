@@ -9,6 +9,8 @@ import HomeFeed from "./pages/HomeFeed";
 import ActivityDetail from "./pages/ActivityDetail";
 import ManageActivities from "./pages/ManageActivities";
 import ActivityFormPage from "./pages/ActivityFormPage";
+import ActivityCalendar from "./pages/ActivityCalendar";
+import MyActivities from "./pages/MyActivities";
 
 
 function Placeholder({ title }: { title: string }) {
@@ -57,8 +59,13 @@ export default function App() {
           />
 
           <Route
+            path="/calendar"
+            element={<ActivityCalendar />}
+          />
+
+          <Route
             path="/my-activities"
-            element={<Placeholder title="Mis rutas" />}
+            element={<MyActivities />}
           />
 
           <Route

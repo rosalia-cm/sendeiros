@@ -16,7 +16,7 @@ export const activityImages = [
         url: "/images/san-andres.jpg",
     },
     {
-        label: "Cañones do Sil",
+        label: "Ribeira Sacra",
         url: "/images/sil.jpg",
     },
 ];
