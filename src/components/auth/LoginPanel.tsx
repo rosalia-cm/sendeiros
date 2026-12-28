@@ -1,12 +1,12 @@
 import { useState, type ChangeEvent, type SubmitEvent } from "react";
 import { Link } from "react-router";
 
-import FormField from "../components/forms/FormField";
-import FormMessage from "../components/forms/FormMessage";
+import FormField from "../forms/FormField";
+import FormMessage from "../forms/FormMessage";
 
 import { useNavigate } from "react-router";
-import { mockUsers } from "../data/users";
-import { useDemoUser } from "../hooks/useDemoUser";
+import { mockUsers } from "../../data/users";
+import { useDemoUser } from "../../hooks/useDemoUser";
 
 interface LoginFormData {
     email: string;
@@ -17,7 +17,7 @@ type LoginFormErrors = Partial<
     Record<keyof LoginFormData, string>
 >;
 
-export default function Login() {
+export default function LoginPanel() {
     // Estado de los campos
     const [formData, setFormData] = useState<LoginFormData>({
         email: "",
@@ -81,7 +81,7 @@ export default function Login() {
 
     function handleDemoAccess() {
         selectUser(selectedUserId);
-        navigate("/");
+        navigate("/feed");
     }
 
     return (
@@ -152,9 +152,9 @@ export default function Login() {
                     ¿Todavía no tienes cuenta?{" "}
                     <Link
                         to="/register"
-                        className="font-semibold text-primary hover:underline"
+                        className="inline-block rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:opacity-90"
                     >
-                        Regístrate
+                        Crear una cuenta
                     </Link>
                 </p>
                 
