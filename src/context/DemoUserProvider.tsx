@@ -12,31 +12,61 @@ export default function DemoUserProvider({
   children,
 }: DemoUserProviderProps) {
 
-  // Guardamos el usuario seleccionado
-  const [user, setUser] = useState<User | null>(null);
+  // Usuarios de demostración
+  const [users, setUsers] = useState<User[]>(mockUsers);
 
-  // Seleccionar usuario ficticio
+  // Identificador del usuario seleccionado
+  const [selectedUserId, setSelectedUserId] =
+    useState<number | null>(null);
+
+  // Usuario activo, obtenido del listado actualizado
+  const user = users.find(
+    (user) => user.id === selectedUserId
+  ) ?? null;
+
   function selectUser(userId: number) {
-    const selectedUser = mockUsers.find(
+    const selectedUser = users.find(
       (user) => user.id === userId
     );
 
     if (selectedUser) {
-      setUser(selectedUser);
+      setSelectedUserId(userId);
     }
   }
 
-  // Cerrar la sesión simulada
   function logout() {
-    setUser(null);
+    setSelectedUserId(null);
+  }
+
+  function blockUser(userId: number) {
+    setUsers((previous) =>
+      previous.map((user) =>
+        user.id === userId
+          ? { ...user, status: "blocked" }
+          : user
+      )
+    );
+  }
+
+  function unblockUser(userId: number) {
+    setUsers((previous) =>
+      previous.map((user) =>
+        user.id === userId
+          ? { ...user, status: "active" }
+          : user
+      )
+    );
   }
 
   return (
-    <DemoUserContext.Provider //permite que todos los componentes descendisntes accedan a:
+    <DemoUserContext.Provider
       value={{
-        user, // usuario seleccionado
-        selectUser, // función para cambiar de usuario
-        logout, // función para cerrar la sesión simulada
+        user,
+        users,
+        selectUser,
+        logout,
+        blockUser,
+        unblockUser,
       }}
     >
       {children}
