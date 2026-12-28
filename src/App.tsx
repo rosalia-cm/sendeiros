@@ -12,6 +12,9 @@ import ActivityCalendar from "./pages/ActivityCalendar";
 import MyActivities from "./pages/MyActivities";
 import LandingPage from "./pages/LandingPage";
 import { useDemoUser } from "./hooks/useDemoUser";
+import AdminDashboard from "./pages/AdminDashboard";
+import ManageParticipants from "./pages/ManageParticipants";
+import ManageUsers from "./pages/ManageUsers";
 
 function PublicLanding() {
   const { user } = useDemoUser();
@@ -35,17 +38,6 @@ function AdminOnly() {
   const { user } = useDemoUser();
 
   return user?.role === "admin" ? <Outlet /> : <Navigate to="/feed" replace />;
-}
-
-function Placeholder({ title }: { title: string }) {
-  return (
-    <section>
-      <h1 className="text-2xl font-bold">{title}</h1>
-      <p className="mt-4">
-        Esta página se desarrollará en las siguientes tareas.
-      </p>
-    </section>
-  );
 }
 
 function NotFound() {
@@ -100,7 +92,7 @@ export default function App() {
           <Route element={<AdminOnly />}>
             <Route
               path="/admin"
-              element={<Placeholder title="Panel de administración" />}
+              element={<AdminDashboard />}
             />
 
             <Route
@@ -117,10 +109,21 @@ export default function App() {
               path="/admin/activities/:id/edit"
               element={<ActivityFormPage />}
             />
-          </Route>
 
-          <Route path="*" element={<NotFound />} />
+            <Route
+              path="/admin/participants"
+              element={<ManageParticipants />}
+            />
+
+            <Route
+              path="/admin/users"
+              element={<ManageUsers />}
+            />
+
+          </Route>
         </Route>
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );

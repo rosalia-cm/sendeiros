@@ -1,8 +1,10 @@
 import { useRef, useState, type ReactNode } from "react";
 
 import type { Registration } from "../types/registration";
-import { mockUsers } from "../data/users";
+
 import { RegistrationContext } from "./RegistrationContext";
+import { useContext } from "react";
+import { DemoUserContext } from "./DemoUserContext";
 
 interface RegistrationProviderProps {
     children: ReactNode;
@@ -11,6 +13,13 @@ interface RegistrationProviderProps {
 export default function RegistrationProvider({
     children,
 }: RegistrationProviderProps) {
+    const demoUserContext = useContext(DemoUserContext);
+
+    if (!demoUserContext) {
+        throw new Error("DemoUserContext no está disponible.");
+    }
+
+    const { users } = demoUserContext;
 
     const [registrations, setRegistrations] =
         useState<Registration[]>([]);
@@ -46,10 +55,10 @@ export default function RegistrationProvider({
         activityId: number,
         capacity: number
     ) {
-        const user = mockUsers.find(
+
+        const user = users.find(
             (user) => user.id === userId
         );
-
         if (!user) {
             throw new Error("El usuario no existe.");
         }
