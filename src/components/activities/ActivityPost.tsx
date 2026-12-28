@@ -96,18 +96,10 @@ export default function ActivityPost({
 
                     <Link
                         to={`/activities/${activity.id}`}
-                        className="rounded-lg border border-primary px-4 py-2 text-center text-sm font-semibold text-primary hover:bg-primary/5"
+                        className="rounded-lg bg-primary px-4 py-2 text-center text-sm font-semibold text-white hover:opacity-90"
                     >
                         Ver detalles
                     </Link>
-
-                    <button
-                        type="button"
-                        disabled
-                        className="cursor-not-allowed rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white opacity-60"
-                    >
-                        Inscribirse
-                    </button>
 
                 </div>
 

@@ -1,4 +1,6 @@
-// URL base de la API
+// URL base de la API según el entorno
+// En local: Si no definimos VITE_API_URL, utilizamos /api/v1
+// En producción: Vercel proporciona VITE_API_URL
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? "/api/v1";
 
 // Error personalizado para respuestas HTTP incorrectas

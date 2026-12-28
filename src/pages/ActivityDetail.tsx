@@ -2,6 +2,11 @@ import { Link, useParams } from "react-router";
 
 import { useActivity } from "../hooks/useActivity";
 
+import { useContext, useState } from "react";
+
+import { DemoUserContext } from "../context/DemoUserContext";
+import { RegistrationContext } from "../context/RegistrationContext";
+
 export default function ActivityDetail() {
     // Obtener el identificador de la URL
     const { id } = useParams<{ id: string }>();
@@ -12,6 +17,65 @@ export default function ActivityDetail() {
     // Consultar la actividad mediante nuestro hook
     const { activity, loading, error, retry } =
         useActivity(activityId);
+    const demoUserContext = useContext(DemoUserContext);
+    const registrationContext = useContext(RegistrationContext);
+
+    if (!demoUserContext || !registrationContext) {
+        throw new Error("No se han encontrado los contextos necesarios.");
+    }
+
+    const { user } = demoUserContext;
+
+    const {
+        register,
+        cancelRegistration,
+        isRegistered,
+        getAvailablePlaces,
+    } = registrationContext;
+
+    const [registrationMessage, setRegistrationMessage] =
+        useState<string | null>(null);
+
+    const [registrationError, setRegistrationError] =
+        useState<string | null>(null);
+
+    function handleRegister() {
+        if (!user || !activity) {
+            return;
+        }
+
+        setRegistrationMessage(null);
+        setRegistrationError(null);
+
+        try {
+            register(user.id, activity.id, activity.capacity);
+
+            setRegistrationMessage(
+                "Te has inscrito correctamente en la actividad."
+            );
+        } catch (error) {
+            setRegistrationError(
+                error instanceof Error
+                    ? error.message
+                    : "No se ha podido realizar la inscripción."
+            );
+        }
+    }
+
+    function handleCancelRegistration() {
+        if (!user || !activity) {
+            return;
+        }
+
+        setRegistrationMessage(null);
+        setRegistrationError(null);
+
+        cancelRegistration(user.id, activity.id);
+
+        setRegistrationMessage(
+            "Has cancelado correctamente tu inscripción."
+        );
+    }
 
     // Estado de carga
     if (loading) {
@@ -63,6 +127,15 @@ export default function ActivityDetail() {
             </p>
         );
     }
+    const registered = user
+        ? isRegistered(user.id, activity.id)
+        : false;
+
+    const availablePlaces = getAvailablePlaces(
+        activity.id,
+        activity.capacity
+    );
+
 
     // Formatear fecha y hora
     const formattedDate = new Date(activity.date).toLocaleString(
@@ -214,19 +287,90 @@ export default function ActivityDetail() {
                     )}
 
                     {/* Inscripción */}
-                    <div className="border-t border-gray-200 pt-6">
+                    <div className="space-y-4 border-t border-gray-200 pt-6">
 
-                        <button
-                            type="button"
-                            disabled
-                            className="w-full cursor-not-allowed rounded-lg bg-primary px-5 py-3 font-semibold text-white opacity-60 sm:w-auto"
-                        >
-                            Inscribirse
-                        </button>
+                        <h2 className="text-xl font-semibold">
+                            Inscripción en la actividad
+                        </h2>
 
-                        <p className="mt-3 text-xs text-gray-500">
-                            La inscripción estará disponible en una próxima fase.
+                        {/* Plazas disponibles */}
+                        <p className="text-sm text-gray-600">
+                            Plazas disponibles:
+                            <span className="ml-2 font-semibold text-primary">
+                                {availablePlaces} de {activity.capacity}
+                            </span>
                         </p>
+
+                        {/* Sin usuario seleccionado */}
+                        {!user && (
+                            <div className="rounded-lg bg-info/30 p-4">
+                                <p className="text-sm">
+                                    Debes iniciar sesión para inscribirte.
+                                </p>
+
+                                <Link
+                                    to="/login"
+                                    className="mt-2 inline-block font-semibold text-primary hover:underline"
+                                >
+                                    Iniciar sesión
+                                </Link>
+                            </div>
+                        )}
+
+                        {/* Usuario bloqueado */}
+                        {user?.status === "blocked" && (
+                            <p
+                                role="alert"
+                                className="rounded-lg bg-red-50 p-4 text-sm text-red-700"
+                            >
+                                Tu usuario está bloqueado y no puede realizar inscripciones.
+                            </p>
+                        )}
+
+                        {/* Usuario activo */}
+                        {user && user.status === "active" && (
+                            <>
+                                {registered ? (
+                                    <button
+                                        type="button"
+                                        onClick={handleCancelRegistration}
+                                        className="rounded-lg border border-red-600 px-5 py-3 font-semibold text-red-700 hover:bg-red-50"
+                                    >
+                                        Cancelar inscripción
+                                    </button>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={handleRegister}
+                                        disabled={availablePlaces <= 0}
+                                        className="rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        {availablePlaces > 0
+                                            ? "Inscribirme"
+                                            : "Aforo completo"}
+                                    </button>
+                                )}
+                            </>
+                        )}
+
+                        {/* Mensajes */}
+                        {registrationMessage && (
+                            <p
+                                role="status"
+                                className="rounded-lg bg-green-50 p-4 text-sm text-green-700"
+                            >
+                                {registrationMessage}
+                            </p>
+                        )}
+
+                        {registrationError && (
+                            <p
+                                role="alert"
+                                className="rounded-lg bg-red-50 p-4 text-sm text-red-700"
+                            >
+                                {registrationError}
+                            </p>
+                        )}
 
                     </div>
 

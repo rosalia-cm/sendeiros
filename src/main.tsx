@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 
 import App from "./App";
 import DemoUserProvider from "./context/DemoUserProvider";
+import RegistrationProvider from "./context/RegistrationProvider";
+
 
 import "./index.css";
 
@@ -11,7 +13,9 @@ import "./index.css";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <DemoUserProvider>
-      <App />
+        <RegistrationProvider>
+          <App />
+        </RegistrationProvider>
     </DemoUserProvider>
   </StrictMode>
 );
