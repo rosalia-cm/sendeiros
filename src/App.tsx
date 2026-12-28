@@ -1,9 +1,8 @@
-import { BrowserRouter, Routes, Route } from "react-router";
+import { BrowserRouter, Navigate, Outlet, Routes, Route } from "react-router";
 import Layout from "./components/layout/Layout";
 import AuthLayout from "./components/layout/AuthLayout";
 
 import Register from "./pages/Register";
-import Login from "./pages/Login";
 import Profile from "./pages/Profile";
 import HomeFeed from "./pages/HomeFeed";
 import ActivityDetail from "./pages/ActivityDetail";
@@ -11,7 +10,32 @@ import ManageActivities from "./pages/ManageActivities";
 import ActivityFormPage from "./pages/ActivityFormPage";
 import ActivityCalendar from "./pages/ActivityCalendar";
 import MyActivities from "./pages/MyActivities";
+import LandingPage from "./pages/LandingPage";
+import { useDemoUser } from "./hooks/useDemoUser";
 
+function PublicLanding() {
+  const { user } = useDemoUser();
+
+  return user ? <Navigate to="/feed" replace /> : <LandingPage />;
+}
+
+function GuestAuthLayout() {
+  const { user } = useDemoUser();
+
+  return user ? <Navigate to="/feed" replace /> : <AuthLayout />;
+}
+
+function ProtectedLayout() {
+  const { user } = useDemoUser();
+
+  return user ? <Layout /> : <Navigate to="/" replace />;
+}
+
+function AdminOnly() {
+  const { user } = useDemoUser();
+
+  return user?.role === "admin" ? <Outlet /> : <Navigate to="/feed" replace />;
+}
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -39,17 +63,16 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Páginas de acceso*/}
-        <Route element={<AuthLayout />}>
-          <Route path="/login" element={<Login />} />
+        <Route path="/" element={<PublicLanding />} />
+        <Route path="/login" element={<PublicLanding />} />
+        <Route element={<GuestAuthLayout />}>
           <Route path="/register" element={<Register />} />
         </Route>
 
-        {/* Páginas principales */}
-        <Route element={<Layout />}>   {/* Todas las rutas que están dentro comparten Header, Navigation y contenido principal. */}
-
+        {/* El contenido de la comunidad solo está disponible con sesión. */}
+        <Route element={<ProtectedLayout />}>
           <Route
-            path="/"
+            path="/feed"
             element={<HomeFeed />}
           />
 
@@ -74,25 +97,27 @@ export default function App() {
             element={<Profile />}
           />
 
-          <Route
-            path="/admin"
-            element={<Placeholder title="Panel de administración" />}
-          />
+          <Route element={<AdminOnly />}>
+            <Route
+              path="/admin"
+              element={<Placeholder title="Panel de administración" />}
+            />
 
-          <Route
-            path="/admin/activities"
-            element={<ManageActivities />}
-          />
-          
-          <Route
-            path="/admin/activities/new"
-            element={<ActivityFormPage />}
-          />
+            <Route
+              path="/admin/activities"
+              element={<ManageActivities />}
+            />
 
-          <Route
-            path="/admin/activities/:id/edit"
-            element={<ActivityFormPage />}
-          />
+            <Route
+              path="/admin/activities/new"
+              element={<ActivityFormPage />}
+            />
+
+            <Route
+              path="/admin/activities/:id/edit"
+              element={<ActivityFormPage />}
+            />
+          </Route>
 
           <Route path="*" element={<NotFound />} />
         </Route>

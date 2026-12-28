@@ -79,7 +79,7 @@ export default function ActivityCalendar() {
     return (
         <section className="mx-auto max-w-5xl space-y-8">
             <header>
-                <h1 className="text-3xl font-bold text-[#172D43]">
+                <h1 className="text-3xl font-bold text-text-primary">
                     Calendario de actividades
                 </h1>
 
@@ -95,7 +95,7 @@ export default function ActivityCalendar() {
             {error && (
                 <p
                     role="alert"
-                    className="rounded-lg bg-red-50 p-4 text-red-700"
+                    className="rounded-lg bg-red-50 p-4 text-text-primary"
                 >
                     {error}
                 </p>
@@ -123,7 +123,7 @@ export default function ActivityCalendar() {
 
                     {/* Actividades del día */}
                     <div className="space-y-4">
-                        <h2 className="text-xl font-semibold text-[#172D43]">
+                        <h2 className="text-xl font-semibold text-text-primary">
                             Actividades del día
                         </h2>
 
@@ -144,7 +144,7 @@ export default function ActivityCalendar() {
                                 key={activity.id}
                                 className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
                             >
-                                <h3 className="text-lg font-semibold text-[#172D43]">
+                                <h3 className="text-lg font-semibold text-text-primary">
                                     {activity.title}
                                 </h3>
 
@@ -158,7 +158,7 @@ export default function ActivityCalendar() {
 
                                 <Link
                                     to={`/activities/${activity.id}`}
-                                    className="mt-4 inline-block rounded-lg bg-[#2878A8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#20658E]"
+                                    className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-[#20658E]"
                                 >
                                     Ver actividad
                                 </Link>

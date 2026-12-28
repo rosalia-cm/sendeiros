@@ -10,7 +10,7 @@ export default function Header() {
 
     function handleLogout() {
         logout();
-        navigate("/login");
+        navigate("/");
     }
 
     const initial = user?.name.charAt(0).toUpperCase() ?? "U";
@@ -21,7 +21,7 @@ export default function Header() {
 
                 {/* Logotipo */}
                 <Link
-                    to="/"
+                    to="/feed"
                     translate="no"
                     className="text-2xl font-bold tracking-tight text-text-primary"
                 >

@@ -7,7 +7,8 @@ interface NavigationProps {
 
 // Arrays con todas las opciones del menú
 const commonLinks = [
-    { to: "/", label: "Inicio", icon: "⌂" },
+    { to: "/feed", label: "Inicio", icon: "⌂" },
+    { to: "/calendar", label: "Calendario", icon: "▦" },
     { to: "/my-activities", label: "Mis rutas", icon: "▤" },
     { to: "/profile", label: "Perfil", icon: "◯" },
 ];
@@ -43,7 +44,7 @@ export default function Navigation({
                 <NavLink
                     key={link.to}
                     to={link.to}
-                    end={link.to === "/"} // Evita que / se considere activo para cualquier ruta
+                    end={link.to === "/feed"}
                     className={({ isActive }) =>
                         `flex flex-col items-center gap-1 text-xs transition-colors
              md:flex-row md:text-sm
