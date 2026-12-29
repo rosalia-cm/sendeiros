@@ -17,3 +17,19 @@ body {
   color: var(--color-text-primary);
   font-family: Inter, system-ui, sans-serif;
 }
+
+.rdp-root.activity-calendar-picker {
+  --rdp-day-width: 2rem;
+  --rdp-day-height: 2.25rem;
+  --rdp-day_button-width: 1.875rem;
+  --rdp-day_button-height: 1.875rem;
+}
+
+@media (min-width: 640px) {
+  .rdp-root.activity-calendar-picker {
+    --rdp-day-width: 2.75rem;
+    --rdp-day-height: 2.75rem;
+    --rdp-day_button-width: 2.625rem;
+    --rdp-day_button-height: 2.625rem;
+  }
+}

@@ -57,7 +57,7 @@ Una tarjeta puede llevar varias etiquetas. Cada una contendrá un **checklist** 
 | **F5** | Administración | 13 | 29/12/2026 |
 | **F6** | Pruebas, despliegue y documentación | 14–15 | 31/12/2026 |
 
-Se fija el **29 de diciembre** como objetivo para finalizar nuevas funcionalidades. Los días **30 y 31** se reservan para correcciones, comprobaciones finales y entrega. Las pruebas básicas se realizarán también durante el desarrollo y se intentará verificar un primer despliegue antes de la fase final.
+Se fija el **29 de diciembre** como objetivo para finalizar nuevas funcionalidades. Los días **30 y 31** se reservan para correcciones, comprobaciones finales y entrega. Las pruebas básicas se realizan durante el desarrollo y el despliegue se verifica con llamadas GET desde producción.
 
 ### Tarjetas planificadas
 
@@ -93,7 +93,7 @@ Las siguientes checklists son la referencia para crear y revisar las tarjetas en
 - Añadir enlace del tablero al README y documentar la planificación.
 
 **F1-02. Definir modelos de datos y contratos API**
-- Definir `Activity` con fecha, distancia, dificultad, `routeType`, aforo, imágenes y enlaces externos.
+- Definir `Activity` con fecha, distancia, dificultad, `trailType`, aforo, imágenes y enlaces externos.
 - Definir modelos futuros `User`, `Registration` y `Attendance`.
 - Preparar datos ficticios coherentes.
 - Definir endpoints, validaciones y contratos de respuesta.

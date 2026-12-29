@@ -23,13 +23,14 @@ function selectedDateKey(date: Date): string {
     return `${year}-${month}-${day}`;
 }
 
+const INITIAL_DATE = new Date();
+
 export default function ActivityCalendar() {
     const [activities, setActivities] = useState<Activity[]>([]);
-    const [selectedDay, setSelectedDay] = useState<Date | undefined>(
-        new Date()
-    );
+    const [selectedDay, setSelectedDay] = useState<Date | undefined>(INITIAL_DATE);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+
 
     useEffect(() => {
         let active = true;
@@ -102,10 +103,11 @@ export default function ActivityCalendar() {
             )}
 
             {!loading && !error && (
-                <div className="grid gap-8 md:grid-cols-2">
+                <div className="grid min-w-0 gap-8 md:grid-cols-2">
                     {/* Calendario */}
-                    <div className="rounded-2xl bg-white p-6 shadow-sm">
+                    <div className="min-w-0 rounded-2xl bg-white p-3 shadow-sm sm:p-6">
                         <DayPicker
+                            className="mx-auto activity-calendar-picker"
                             mode="single"
                             selected={selectedDay}
                             onSelect={setSelectedDay}
@@ -122,7 +124,7 @@ export default function ActivityCalendar() {
                     </div>
 
                     {/* Actividades del día */}
-                    <div className="space-y-4">
+                    <div className="min-w-0 space-y-4">
                         <h2 className="text-xl font-semibold text-text-primary">
                             Actividades del día
                         </h2>

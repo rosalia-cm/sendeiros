@@ -200,7 +200,7 @@ Se devolverá `400` si un campo es inválido, si se intenta modificar `id` o si 
 
 Si el identificador no existe, se devolverá `404` con el mensaje «Actividad no encontrada».
 
-## 6. Reglas de validación previstas
+## 6. Reglas de validación implementadas
 
 | Campo | Regla |
 | --- | --- |
@@ -254,7 +254,7 @@ El cliente de React utilizará `fetch` y tipos compatibles con el backend. Mostr
 - **Sin subida de imágenes:** se seleccionan fotografías estáticas; la subida y el almacenamiento de imágenes se prevén para una fase posterior.
 - **Segunda fase:** PostgreSQL almacenará actividades, usuarios, inscripciones y asistencias. Las comprobaciones de aforo, bloqueo y duplicados deberán hacerse en el servidor con operaciones seguras frente a concurrencia.
 
-## 9. Pruebas locales y seguimiento de F3-07
+## 9. Estado de las pruebas
 
 La desarrolladora ha confirmado que **Copilot integrado en VS Code ejecutó satisfactoriamente las pruebas locales de la API REST**, incluidas las operaciones CRUD y sus validaciones. Durante esa revisión se detectó una discrepancia entre `routeDescription` y `trailDescription`, que ya se corrigió en el proyecto. 
 
@@ -267,11 +267,6 @@ La desarrolladora ha confirmado que **Copilot integrado en VS Code ejecutó sati
 | DELETE de actividad y manejo de inexistentes | Correctos |
 | Consistencia del nombre `trailDescription` | Corregida |
 
-### Pendiente de la integración y despliegue
+El frontend consume el listado, detalle y operaciones CRUD mediante `src/api/`. Frontend y backend comparten el contrato `Activity`, incluido `trailDescription`. Persistencia y pruebas automatizadas siguen pendientes.
 
-- Guardar en `docs/testing.md` las evidencias de pruebas (método, URL, cuerpo, código y resultado).
-- Verificar el consumo desde el cliente HTTP tipado de React en F3-08.
-- Confirmar que frontend y backend comparten el mismo contrato actualizado, especialmente `trailDescription`.
-- Revisar las respuestas reales en producción y las limitaciones del almacenamiento en memoria al desplegar Express en Vercel.
-
-**Conclusión de F3-07:** implementación local comunicada como satisfactoria. La integración frontend-backend y la comprobación en producción siguen pendientes.
+Las evidencias detalladas están en [testing.md](./testing.md).
