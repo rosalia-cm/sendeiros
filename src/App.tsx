@@ -1,6 +1,9 @@
 import { BrowserRouter, Navigate, Outlet, Routes, Route } from "react-router";
+
 import Layout from "./components/layout/Layout";
 import AuthLayout from "./components/layout/AuthLayout";
+
+import { useDemoUser } from "./hooks/useDemoUser";
 
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
@@ -11,7 +14,6 @@ import ActivityFormPage from "./pages/ActivityFormPage";
 import ActivityCalendar from "./pages/ActivityCalendar";
 import MyActivities from "./pages/MyActivities";
 import LandingPage from "./pages/LandingPage";
-import { useDemoUser } from "./hooks/useDemoUser";
 import AdminDashboard from "./pages/AdminDashboard";
 import ManageParticipants from "./pages/ManageParticipants";
 import ManageUsers from "./pages/ManageUsers";

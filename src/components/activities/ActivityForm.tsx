@@ -138,14 +138,7 @@ export default function ActivityForm({
         }
         return newErrors;
 
-        // Para mostrar el error debajo de los enlaces
-        {
-            errors.externalLinks && (
-                <p role="alert" className="text-sm text-red-600">
-                    {errors.externalLinks}
-                </p>
-            )
-        }
+  
     }
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {

@@ -8,6 +8,9 @@ import { getActivities } from "../api/activities";
 import type { Activity } from "../types/activity";
 import type { Registration } from "../types/registration";
 
+
+const TODAY = new Date();
+
 export default function MyActivities() {
     const demoUserContext = useContext(DemoUserContext);
     const registrationContext = useContext(RegistrationContext);
@@ -73,7 +76,8 @@ export default function MyActivities() {
         (registration) => registration.userId === user.id
     );
 
-    const today = new Date();
+    const today = TODAY;
+
 
     // Relacionar cada inscripción con su actividad
     const registeredActivities = userRegistrations
@@ -95,7 +99,7 @@ export default function MyActivities() {
     const upcoming = registeredActivities.filter(
         ({ registration, activity }) =>
             registration.status === "confirmed" &&
-            new Date(activity.date) >= today
+                       new Date(activity.date) >= today
     );
 
     const past = registeredActivities.filter(

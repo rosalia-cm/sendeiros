@@ -1,6 +1,6 @@
 # Cliente HTTP y comunicación con la API de Sendeiros
 
-> **Estado:** documentación de F3-08. El cliente HTTP y las funciones de actividades compilan correctamente. La API está desplegada en Vercel; falta conectar y probar el frontend en producción.
+> **Estado:** cliente HTTP y funciones CRUD implementados y utilizados por el feed, el detalle y la administración. La API se ejecuta localmente mediante Express y también está desplegada en Vercel.
 
 ## 1. Objetivo
 
@@ -94,7 +94,7 @@ import { updateActivity } from "../api/activities";
 await updateActivity(1, { capacity: 25 });
 ```
 
-Los ejemplos ilustran las funciones existentes. Su integración en componentes de la interfaz se realizará en las siguientes tareas.
+Las funciones están integradas en `HomeFeed`, `ActivityDetail`, `ActivityCalendar`, `MyActivities`, `Profile` y las páginas administrativas de actividades.
 
 ## 5. Contrato de datos
 
@@ -143,36 +143,19 @@ El cliente HTTP lanza errores ante respuestas HTTP incorrectas. El hook `useActi
 - `error`: mensaje de error.
 - `retry()`: nueva petición.
 
-En F3-09 se comprobarán estos estados desde `ActivityDetail`. La página del feed utilizará la consulta de todas las actividades y deberá gestionar también carga, datos y errores.
+`ActivityDetail`, `HomeFeed`, `MyActivities`, `Profile` y varias pantallas administrativas muestran estados de carga o error. Las consultas individuales también permiten reintentar mediante el hook `useActivity`.
 
 ## 8. Limitaciones actuales
 
 - El backend conserva las actividades en memoria; los cambios pueden perderse al reiniciar y no se garantiza persistencia en un entorno serverless.
 - El acceso administrativo es una simulación visual: la API todavía no tiene autenticación ni autorización real.
 - Los tipos TypeScript no sustituyen las validaciones de Express.
-- No se han implementado todavía las pantallas definitivas que consumen el cliente.
-- El frontend desplegado en Vercel aún no se ha comprobado consumiendo la API desplegada.
+- No existe autenticación ni autorización real en los endpoints CRUD.
+- Las actividades y las modificaciones no tienen persistencia duradera.
+- El genérico de `apiRequest<T>` no valida automáticamente la forma de las respuestas.
 
-## 9. Comprobaciones y tareas pendientes
+## 9. Estado actual y evolución
 
-### Comprobado
-
-- Cliente `apiRequest<T>` creado y tipado.
-- Operaciones GET, POST, PATCH y DELETE definidas en `activities.ts`.
-- Error de sintaxis `erasableSyntaxOnly` corregido en `ApiError`.
-- Compilación del frontend correcta.
-- Proxy de Vite configurado.
-- Comunicación local con `/api/v1/health` y `/api/v1/activities` comprobada.
-- Hook `useActivity` creado y compilado.
-
-### Pendiente
-
-- Integrar el cliente con el feed y el detalle.
-- Mostrar y probar carga, éxito, error y reintento en las páginas.
-- Conectar el CRUD administrativo con las funciones HTTP.
-- Configurar `CORS_ORIGIN` y `VITE_API_URL` en sus proyectos Vercel y comprobar la integración.
-- Documentar los resultados en `docs/testing.md` y `docs/deployment.md`.
-
-## 10. Evolución futura
+El cliente y las operaciones CRUD están implementados y utilizados por el feed, el detalle y la administración. Faltan pruebas automatizadas del cliente y persistencia durable.
 
 Cuando se incorpore PostgreSQL, el cliente podrá conservar sus endpoints si el backend mantiene los contratos. Las inscripciones, asistencias y bloqueos requerirán nuevas operaciones y autorización real comprobada en el servidor.

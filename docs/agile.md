@@ -74,9 +74,9 @@ Para este ejercicio se propone utilizar **Kanban mediante Trello**, porque Sende
 
 Se utilizarán las columnas **Backlog, Ready, In Progress, In Review y Done**. Cada funcionalidad se dividirá en subtareas técnicas. Se intentará mantener pocas tareas simultáneamente en **In Progress** y pasar cada tarjeta a **Done** solo después de comprobar el resultado.
 
-Por ejemplo, una tarea como «Crear página de detalle» incluirá la navegación a `/trail/:id`, la consulta de datos mediante un hook y la comprobación de los estados de carga y error.
+Por ejemplo, una tarea como «Crear página de detalle» incluirá la navegación a `/activities/:id`, la consulta de datos mediante un hook y la comprobación de los estados de carga y error.
 
-Esta elección es una **decisión de planificación**. La creación y el seguimiento del tablero se documentarán por separado en `docs/projectmanagement.md`.
+Esta elección es una **decisión de planificación**. La creación y el seguimiento del tablero se documentan en `docs/project-management.md`.
 
 ## 7. Fuentes de consulta
 

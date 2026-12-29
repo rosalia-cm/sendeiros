@@ -8,6 +8,8 @@ import { RegistrationContext } from "../context/RegistrationContext";
 import { getActivities } from "../api/activities";
 import type { Activity } from "../types/activity";
 
+const TODAY = new Date();
+
 export default function Profile() {
 
     const { user } = useDemoUser();
@@ -66,7 +68,7 @@ export default function Profile() {
         (registration) => registration.userId === user.id
     );
 
-    const today = new Date();
+
 
     const upcomingCount = userRegistrations.filter((registration) => {
         if (registration.status !== "confirmed") {
@@ -76,6 +78,8 @@ export default function Profile() {
         const activity = activities.find(
             (activity) => activity.id === registration.activityId
         );
+
+        const today = TODAY;
 
         return activity && new Date(activity.date) >= today;
     }).length;
@@ -89,7 +93,9 @@ export default function Profile() {
             (activity) => activity.id === registration.activityId
         );
 
-        return activity && new Date(activity.date) < today;
+        const today = TODAY;
+        
+        return activity  && new Date(activity.date) < today;
     }).length;
 
     const cancelledCount = userRegistrations.filter(
