@@ -19,6 +19,30 @@ Sendeiros combina un frontend desarrollado con React y TypeScript con una API RE
 
 ---
 
+## Evolución del proyecto
+
+### Sendeiros V1
+
+Primera versión académica con API REST de actividades,
+interfaces de demostración y despliegue en Vercel.
+
+### Sendeiros V2 (en desarrollo)
+
+La segunda versión incorporará:
+
+- Persistencia con PostgreSQL y Prisma.
+- Autenticación y autorización reales.
+- Inscripciones y asistencias persistentes.
+- Subida de fotografías mediante Vercel Blob.
+- Estadísticas basadas en datos persistentes.
+
+El desarrollo se realiza en la rama `develop-v2`.
+
+La planificación está documentada en
+[Gestión del proyecto](./docs/project-management.md).
+
+---
+
 ## Características
 
 - Feed y detalle de actividades.

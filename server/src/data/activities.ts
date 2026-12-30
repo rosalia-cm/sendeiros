@@ -13,7 +13,7 @@ export const mockActivities: Activity[] = [
     date: "2027-01-17T09:00:00+01:00",
     location: "Pontedeume, A Coruña",
     trailDescription:
-      "Recorrido circular por caminos forestales.",
+      "Recorrido lineal por caminos forestales.",
 
     distanceKm: 12,
     difficulty: "Media",

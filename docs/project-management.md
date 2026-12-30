@@ -212,3 +212,103 @@ No se implementarán ahora base de datos PostgreSQL, registro y autenticación r
 
 El entregable previsto para el **31/12/2026** es un repositorio GitHub con Sendeiros, frontend React + TypeScript + Tailwind, backend/API Express, feed y detalle de actividades, CRUD conectado, interfaces complementarias de demostración, diseño responsive, pruebas manuales, despliegue en Vercel y documentación completa en `docs/`.
 
+
+
+---
+
+# Planificación de Sendeiros V2
+
+## 1. Objetivo
+
+La segunda versión de Sendeiros tiene como objetivo
+incorporar persistencia de datos y autenticación real,
+evolucionando la aplicación demostrativa desarrollada
+en la primera versión.
+
+Se mantendrá la arquitectura existente con React,
+TypeScript y Express, incorporando PostgreSQL,
+Prisma y almacenamiento externo de fotografías.
+
+## 2. Organización del trabajo
+
+El desarrollo continuará utilizando Kanban mediante
+Trello, con las columnas:
+
+- Backlog
+- To Do
+- In Progress
+- Review
+- Done
+
+Se mantiene la planificación de la V1 como histórico
+del proyecto.
+
+Para la V2 se han definido cinco tarjetas que agrupan
+las principales funcionalidades, con tres subtareas
+cada una.
+
+El desarrollo se realizará en la rama `develop-v2`,
+manteniendo `main` como referencia de la V1.
+
+## 3. Tarjetas planificadas
+
+| Tarjeta | Funcionalidad |
+|---------|---------------|
+| V2-01 | Incorporar PostgreSQL y Prisma |
+| V2-02 | Implementar autenticación y usuarios |
+| V2-03 | Persistir inscripciones y asistencias |
+| V2-04 | Implementar subida de fotografías |
+| V2-05 | Pruebas, despliegue y documentación |
+
+### V2-01. Incorporar PostgreSQL y Prisma
+
+- Crear la base de datos en Neon y configurar Prisma.
+- Definir los modelos y ejecutar las migraciones.
+- Migrar el CRUD de actividades y comprobar la persistencia.
+
+### V2-02. Implementar autenticación y usuarios
+
+- Implementar registro, inicio y cierre de sesión.
+- Persistir usuarios, roles y bloqueos.
+- Proteger las rutas y operaciones administrativas.
+
+### V2-03. Persistir inscripciones y asistencias
+
+- Implementar inscripciones, cancelaciones y control de aforo.
+- Persistir asistencias y actualizar estadísticas.
+- Conectar las funcionalidades existentes con la API.
+
+### V2-04. Implementar subida de fotografías
+
+- Configurar Vercel Blob.
+- Implementar subida y validación de fotografías.
+- Guardar las URL y mostrar las imágenes.
+
+### V2-05. Pruebas, despliegue y documentación
+
+- Probar CRUD, autenticación, inscripciones y permisos.
+- Desplegar en Vercel y comprobar la persistencia.
+- Actualizar README y documentación técnica.
+
+## 4. Seguimiento
+
+Las tarjetas avanzarán por las columnas Kanban según
+su estado de desarrollo.
+
+Una tarea se considerará finalizada cuando su
+funcionalidad esté implementada, probada y documentada.
+
+No se establecen fechas límite inicialmente.
+Las prioridades se ajustarán según los avances.
+
+## 5. Estado inicial
+
+- Rama de desarrollo: `develop-v2`.
+- Planificación: creada.
+- Implementación de persistencia: pendiente.
+- Autenticación real: pendiente.
+- Almacenamiento de fotografías: pendiente.
+
+La primera tarea será configurar Neon PostgreSQL
+y Prisma para incorporar persistencia al CRUD
+de actividades.
