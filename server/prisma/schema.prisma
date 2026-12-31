@@ -1,19 +1,46 @@
-datasource db {
-  provider = "postgresql"
+// use prisma-8
+// Printed from prisma/schema.prisma by `prisma contract print`.
+
+capabilities {
+  conn.interactiveTransactions
+  db.checkConstraint
+  db.defaultInInsert
+  db.distinctOn
+  db.forKeyShare
+  db.forNoKeyUpdate
+  db.forShare
+  db.forUpdate
+  db.fullJoin
+  db.indexNullsOrder
+  db.insertOnConflictSkip
+  db.insertOnConflictTarget
+  db.insertOnConflictWithoutTarget
+  db.jsonAgg
+  db.jsonAggWithoutTruncation
+  db.lateral
+  db.lockNowait
+  db.lockOf
+  db.lockSkipLocked
+  db.outerReferencesInDerivedTables
+  db.returning
+  db.rightJoin
+  db.scalarList
 }
 
-model Activity {
-  id              Int      @id @default(autoincrement())
-  title           String
-  summary         String
-  description     String
-  date            String
-  location        String
-  trailDescription String
-  distanceKm      Float
-  difficulty      String
-  trailType       String
-  capacity        Int
-  imageUrls       String[] @default([])
-  externalLinks   Json     @default("[]")
+namespace public {
+  model Activity {
+    id               Int                  @id @default(autoincrement())
+    title            String
+    summary          String
+    description      String
+    date             String
+    location         String
+    trailDescription String
+    distanceKm       Float
+    difficulty       String
+    trailType        String
+    capacity         Int
+    imageUrls        String[]             @default([])
+    externalLinks    Json(storage: jsonb) @default(json`[]`)
+  }
 }

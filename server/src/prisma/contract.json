@@ -66,9 +66,9 @@
               },
               "imageUrls": {
                 "many": {
-                  "elementNullable": true
+                  "elementNullable": false
                 },
-                "nullable": true,
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -167,6 +167,13 @@
         "entries": {
           "table": {
             "Activity": {
+              "checks": [
+                {
+                  "expression": "array_position(\"imageUrls\", NULL) IS NULL",
+                  "name": "Activity_imageUrls_elem_not_null_1773196b",
+                  "prefix": "Activity_imageUrls_elem_not_null"
+                }
+              ],
               "columns": {
                 "capacity": {
                   "codecId": "pg/int4@1",
@@ -219,9 +226,9 @@
                     "value": []
                   },
                   "many": {
-                    "elementNullable": true
+                    "elementNullable": false
                   },
-                  "nullable": true
+                  "nullable": false
                 },
                 "location": {
                   "codecId": "pg/text@1",
@@ -264,7 +271,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "dea7007838a129290885031936c16d99cddc5341d31a2422ebc5f39b5dd09159"
+    "storageHash": "035247557a29a6fbac248893167bbe434251b1a5599670000ae4237b74bafca3"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

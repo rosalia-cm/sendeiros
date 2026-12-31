@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'dea7007838a129290885031936c16d99cddc5341d31a2422ebc5f39b5dd09159'>;
+  StorageHashBase<'035247557a29a6fbac248893167bbe434251b1a5599670000ae4237b74bafca3'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -420,12 +420,12 @@ type ContractBase = Omit<
                 readonly imageUrls: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
                   };
-                  readonly many: { readonly elementNullable: true };
+                  readonly many: { readonly elementNullable: false };
                 };
                 readonly location: {
                   readonly dataType: 'pg/text';
@@ -511,9 +511,9 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly imageUrls: {
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-                readonly many: { readonly elementNullable: true };
+                readonly many: { readonly elementNullable: false };
               };
               readonly location: {
                 readonly nullable: false;
