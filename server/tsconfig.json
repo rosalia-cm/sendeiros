@@ -13,6 +13,7 @@
 
     "strict": true, // activa comprobaciones estrictas de tipos.
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
 
     "sourceMap": true

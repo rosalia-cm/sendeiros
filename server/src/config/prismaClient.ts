@@ -1,15 +1,10 @@
-import { config } from "dotenv";
-import { PrismaNeon } from "@prisma/adapter-neon";
-import { PrismaClient } from "../generated/prisma/client.js";
+import "dotenv/config";
+import postgres from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
+import type { Contract } from "../prisma/contract.d.js";
+import contractJson from "../prisma/contract.json" with { type: "json" };
 
-config({ path: [".env.local", ".env"] });
-
-const connectionString = process.env.DATABASE_URL;
-
-if (!connectionString) {
-  throw new Error("Falta la variable de entorno DATABASE_URL.");
-}
-
-const adapter = new PrismaNeon({ connectionString });
-
-export const prisma = new PrismaClient({ adapter });
+export const db = postgres({
+  contract: contractFromJson<Contract>(contractJson),
+  url: process.env["DATABASE_URL"]!,
+});
