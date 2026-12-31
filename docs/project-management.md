@@ -290,6 +290,24 @@ manteniendo `main` como referencia de la V1.
 - Desplegar en Vercel y comprobar la persistencia.
 - Actualizar README y documentación técnica.
 
+## Estrategia de ramas Git
+
+El desarrollo de Sendeiros V2 utiliza ramas por funcionalidad.
+
+- `main`: versión estable de la aplicación.
+- `develop-v2`: integración de las funcionalidades de la V2.
+- `v2-XX*`: desarrollo de cada tarjeta de Trello.
+
+Cada funcionalidad se implementará en una rama creada
+desde `develop-v2`.
+
+Una vez desarrollada y probada, se integrará mediante
+una Pull Request hacia `develop-v2`.
+
+Cuando la V2 esté completamente probada, se podrá
+fusionar `develop-v2` con `main`.
+
+
 ## 4. Seguimiento
 
 Las tarjetas avanzarán por las columnas Kanban según

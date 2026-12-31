@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Activity {
+  id              Int      @id @default(autoincrement())
+  title           String
+  summary         String
+  description     String
+  date            String
+  location        String
+  trailDescription String
+  distanceKm      Float
+  difficulty      String
+  trailType       String
+  capacity        Int
+  imageUrls       String[] @default([])
+  externalLinks   Json     @default("[]")
+}
