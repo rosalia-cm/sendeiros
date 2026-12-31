@@ -2,7 +2,7 @@
 
 ## Requisitos
 
-Prisma ORM 7 con el adapter serverless de Neon requiere Node.js 22.12 o posterior.
+Prisma ORM 8 requiere Node.js 22.18 o posterior en la línea 22, 24.11 o posterior en la línea 24, o Node.js 26 o posterior.
 
 ## Variables de entorno
 
@@ -13,10 +13,10 @@ Copia `.env.example` a `.env` para desarrollo local y completa:
 
 No guardes valores reales en Git. En Vercel, configura esas variables en los ajustes de entorno del proyecto backend; usa la conexión agrupada para la función y reserva la conexión directa para las operaciones de Prisma CLI.
 
-## Prisma
+## Prisma ORM 8
 
-- `npm run prisma:validate` valida el esquema.
-- `npm run prisma:generate` genera el cliente en `src/generated/prisma`.
-- La instalación de dependencias ejecuta `prisma generate` automáticamente.
+- `npm run prisma:contract:emit` emite el contrato y sus tipos en `src/prisma`.
+- Los archivos emitidos del contrato deben incluirse en Git.
+- La aplicación usa la URL agrupada `DATABASE_URL`; Prisma CLI toma la conexión directa desde `DATABASE_URL_UNPOOLED`.
 
-Las migraciones y la carga inicial de datos requieren una etapa posterior autorizada.
+La edición/escritura del esquema en Neon, las migraciones y la carga inicial de datos requieren una etapa posterior autorizada.
