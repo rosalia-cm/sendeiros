@@ -20,20 +20,20 @@ import {
 
 
 // Obtener todas las actividades
-export function getActivities(
+export async function getActivities(
     _req: Request,
     res: Response
-): void {
-    const activities = getAllActivities();
+): Promise<void> {
+    const activities = await getAllActivities();
 
     res.status(200).json(activities);
 }
 
 // Obtener una actividad por ID
-export function getActivity(
+export async function getActivity(
     req: Request,
     res: Response
-): void {
+): Promise<void> {
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -43,7 +43,7 @@ export function getActivity(
         return;
     }
 
-    const activity = getActivityById(id);
+    const activity = await getActivityById(id);
 
     if (!activity) {
         res.status(404).json({
@@ -56,10 +56,10 @@ export function getActivity(
 }
 
 // Crear una actividad
-export function addActivity(
+export async function addActivity(
     req: Request,
     res: Response
-): void {
+): Promise<void> {
     const errors = validateCreateActivity(req.body);
 
     if (errors.length > 0) {
@@ -73,16 +73,16 @@ export function addActivity(
 
     const data = req.body as CreateActivityInput;
 
-    const activity = createActivity(data);
+    const activity = await createActivity(data);
 
     res.status(201).json(activity);
 }
 
 // Actualizar una actividad
-export function editActivity(
+export async function editActivity(
     req: Request,
     res: Response
-): void {
+): Promise<void> {
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -106,7 +106,7 @@ export function editActivity(
 
     const data = req.body as UpdateActivityInput;
 
-    const activity = updateActivity(id, data);
+    const activity = await updateActivity(id, data);
 
     if (!activity) {
         res.status(404).json({
@@ -120,10 +120,10 @@ export function editActivity(
 }
 
 // Eliminar una actividad
-export function removeActivity(
+export async function removeActivity(
     req: Request,
     res: Response
-): void {
+): Promise<void> {
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -133,7 +133,7 @@ export function removeActivity(
         return;
     }
 
-    const deleted = deleteActivity(id);
+    const deleted = await deleteActivity(id);
 
     if (!deleted) {
         res.status(404).json({

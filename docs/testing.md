@@ -164,3 +164,42 @@ Estas comprobaciones acreditan la conexión GET entre frontend y API en producci
 Las pruebas manuales funcionales de los bloques A a E se completaron satisfactoriamente. La incidencia responsive del calendario a 320 px se corrigió y se verificó de nuevo. La revisión final de Oxlint terminó sin advertencias ni errores, la compilación de producción del frontend fue correcta y no se observaron mensajes en la consola durante la navegación revisada.
 
 La primera versión cumple los flujos demostrativos previstos, con las limitaciones de seguridad y persistencia indicadas. Quedan como mejoras futuras la base de datos, la autenticación real y las estadísticas basadas en asistencias persistentes.
+
+---
+
+## Pruebas de Sendeiros V2: persistencia de actividades
+
+### Entorno de pruebas
+
+- Frontend: React y Vite en local.
+- Backend: Express y TypeScript en local.
+- Base de datos: PostgreSQL en Neon, rama `development`.
+- ORM: Prisma 8.0.1.
+- Tipo de pruebas: manuales y funcionales.
+
+### Pruebas realizadas
+
+| Prueba | Resultado |
+|--------|-----------|
+| Consultar actividades con la tabla vacía | Superada |
+| Crear una actividad desde administración | Superada |
+| Visualizar la actividad en el feed | Superada |
+| Editar una actividad existente | Superada |
+| Reiniciar Express y comprobar la persistencia | Superada |
+| Eliminar una actividad | Superada |
+| Comprobar que desaparece del listado | Superada |
+
+### Incidencias y observaciones
+
+- Las descripciones no conservan visualmente los saltos de línea. Se pospone su corrección.
+- No se probaron fotografías ni enlaces externos.
+- Las pruebas se realizaron exclusivamente en desarrollo local, sin desplegar la V2 en Vercel.
+
+### Conclusión
+
+Las pruebas manuales del CRUD fueron satisfactorias.
+Se confirmó que las actividades se almacenan en PostgreSQL
+y permanecen disponibles después de reiniciar Express.
+
+La persistencia de actividades de Sendeiros V2 funciona
+correctamente en el entorno de desarrollo.
