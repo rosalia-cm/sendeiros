@@ -1,21 +1,28 @@
 import express from "express";
 import type { ErrorRequestHandler } from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
+import authRoutes from "./routes/authRoutes.js";
+import adminUserRoutes from "./routes/adminUserRoutes.js";
 import activityRoutes from "./routes/activityRoutes.js";
+import { allowedOrigins } from "./config/allowedOrigins.js";
 
 const app = express();
 
-// Despliegue Vercel
+if (process.env["VERCEL"] === "1") {
+  app.set("trust proxy", 1);
+}
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      process.env.CORS_ORIGIN ?? "https://sendeiros.vercel.app",
-    ],
+    origin: allowedOrigins,
+    credentials: true,
+    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "X-CSRF-Token"],
   })
 );
 
-// Permitir recibir JSON
+app.use(cookieParser());
 app.use(express.json());
 
 // Endpoint de comprobación
@@ -27,6 +34,9 @@ app.get("/api/v1/health", (_req, res) => {
 
 // Endpoints de actividades
 app.use("/api/v1/activities", activityRoutes);
+
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/admin/users", adminUserRoutes);
 
 const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) {

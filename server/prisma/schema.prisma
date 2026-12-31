@@ -27,6 +27,18 @@ capabilities {
   db.scalarList
 }
 
+enum UserRole {
+  @@type("pg/text@1")
+  User  = "user"
+  Admin = "admin"
+}
+
+enum UserStatus {
+  @@type("pg/text@1")
+  Active  = "active"
+  Blocked = "blocked"
+}
+
 namespace public {
   model Activity {
     id               Int                  @id @default(autoincrement())
@@ -42,5 +54,33 @@ namespace public {
     capacity         Int
     imageUrls        String[]             @default([])
     externalLinks    Json(storage: jsonb) @default(json`[]`)
+  }
+
+  model User {
+    id           Int        @id @default(autoincrement())
+    name         String
+    email        String     @unique
+    passwordHash String
+    role         UserRole   @default(User)
+    status       UserStatus @default(Active)
+    createdAt    DateTime   @default(now())
+    updatedAt    temporal.UpdatedAt
+    sessions     Session[]
+  }
+
+  model Session {
+    id                Int       @id @default(autoincrement())
+    tokenHash         String    @unique
+    userId            Int
+    createdAt         DateTime  @default(now())
+    lastSeenAt        DateTime  @default(now())
+    idleExpiresAt     DateTime
+    absoluteExpiresAt DateTime
+    revokedAt         DateTime?
+    csrfTokenHash     String
+    user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([idleExpiresAt])
+    @@index([absoluteExpiresAt])
   }
 }
